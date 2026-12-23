@@ -1,0 +1,6 @@
+id: leafshield
+name: LeafShield
+main: net.leafsmp.geyser.shield.LeafShield
+api: 2.9.3
+version: 1.0.0
+authors: [LeafSMP]

@@ -1,0 +1,50 @@
+# Click Villagers for Leaf SMP: a port of ClickVillagers by Clickism (GPL-3.0).
+# This file is copied into the mod's data folder on first start; edit it there and restart.
+
+[pickup]
+# Shift + right-click a villager to pick it up as a villager head item.
+enabled = true
+# Items that keep their own use on a villager (shift + right-click with them does not pick it up).
+ignore_items = ["minecraft:name_tag", "minecraft:lead"]
+# Babies can be picked up by hand (hoppers never take them).
+allow_babies = true
+
+[anchor]
+# Shift + right-click with the item below toggles "anchored": the villager cannot walk on its own
+# but can still be pushed around.
+enabled = true
+item = "minecraft:shears"
+
+[claim]
+# Shift + right-click with any shovel claims a villager. Claimed villagers can only be
+# picked up, anchored, unclaimed or re-biomed by their owner, and trading can be limited.
+enabled = true
+# Any item whose name ends with this counts as a shovel.
+item_suffix = "_shovel"
+# Claimed villagers take no damage.
+protect = true
+# Who may trade with a new claim: "open", "partners" (owner and trading partners) or "closed" (owner only).
+default_trading = "open"
+# How many trading partners one player may have.
+max_partners = 16
+
+[hopper]
+# A hopper takes the villager standing in its pickup area (the hopper bowl and the block above it)
+# as a villager head. Babies and claimed villagers are left alone.
+enabled = true
+
+[trade_reset]
+# Claimed villagers' menu gets a "Reset trades" button for the owner (the villager forgets its trades
+# and levels again from level 1). Off by default.
+enabled = false
+
+[tooltip]
+# Show every trade in the head's description instead of only the important ones
+# (librarians: enchanted books, armorers and smiths: enchanted and diamond gear, ...).
+all_trades = false
+# At most this many trade lines on a head.
+max_trade_lines = 8
+
+[head]
+# Base64 "textures" value of the head's skin. Empty: a plain player head.
+texture = ""

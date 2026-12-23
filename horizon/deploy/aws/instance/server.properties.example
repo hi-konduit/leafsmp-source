@@ -1,0 +1,13 @@
+server-ip=127.0.0.1
+server-port=25567
+level-name=world
+online-mode=false
+forwarding-mode=velocity
+forwarding-secret-file=forwarding.secret
+white-list=true
+enforce-whitelist=true
+allow-end=true
+view-distance=6
+simulation-distance=4
+max-players=8
+enforce-secure-profile=false

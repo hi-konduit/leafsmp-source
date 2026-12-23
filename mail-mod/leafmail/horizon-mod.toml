@@ -1,0 +1,6 @@
+id = "leafmail"
+name = "Leaf Mail"
+version = "0.2.0"
+api = "0.3"
+side = "server"
+capabilities = ["players", "storage", "level"]

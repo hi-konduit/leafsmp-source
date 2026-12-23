@@ -1,0 +1,84 @@
+# Seasonal temples: one always-on resource POI per season. All coordinates are BLOCK coordinates (x y z), Y up.
+#   arena_center / arena_radius : the circle mobs spawn in and are leashed to.
+#   region_min / region_max     : the whole POI (PvP on, building protected, mobs counted for the cap).
+#   chest                       : optional loot chest block (the vault). The mod places a chest there if the block is air.
+#   regular_vault / rare_vault  : optional Regular and Rare Vault blocks (vanilla vaults; opened with keys). enchant_table: the one
+#                                 working enchanting table (autumn). The mod places each if the block is air.
+#   altar                       : optional spot for the seasonal gem altar (not part of the POI itself).
+# `dimension` is per POI: Summer is in the Nether. The mod loads this file at startup (compiled in); an admin may
+# override it with <mod data>/temples-layout.toml.
+schema = 1
+# Test layout for LEAF-AUTO-WAVES (m4 mode `autowaves`, scratch slots only): the bundled one plus Autumn spawn points and chests.
+
+
+[temples.winter]
+season = "winter"
+name = "Frostbound Dome"
+dimension = "minecraft:overworld"
+
+[temples.winter.waves]
+arena_center = [-776, 64, 2092]
+arena_radius = 25.0
+regular_vault = [-765, 64, 2092]
+rare_vault = [-761, 64, 2092]
+altar = [-776, 67, 2061]
+region_min = [-838, 55, 1994]
+region_max = [-714, 125, 2120]
+
+[temples.spring]
+season = "spring"
+name = "Bloomhold Manor"
+dimension = "minecraft:overworld"
+
+[temples.spring.waves]
+arena_center = [-1092, 83, -2090]
+arena_radius = 24.0
+regular_vault = [-1081, 83, -2090]
+rare_vault = [-1077, 83, -2090]
+altar = [-1080, 88, -2127]
+region_min = [-1142, 71, -2178]
+region_max = [-1018, 137, -2058]
+
+[temples.summer]
+season = "summer"
+name = "Sunspire Temple"
+dimension = "minecraft:the_nether"
+
+[temples.summer.waves]
+arena_center = [437, 55, -249]
+arena_radius = 25.0
+regular_vault = [448, 55, -249]
+rare_vault = [452, 55, -249]
+chest = [437, 56, -310]
+region_min = [382, 35, -337]
+region_max = [492, 110, -223]
+
+[temples.autumn]
+season = "autumn"
+name = "Fallkeep Cascade"
+dimension = "minecraft:overworld"
+
+[temples.autumn.waves]
+arena_center = [1848, 71, 2390]
+arena_radius = 25.0
+regular_vault = [1859, 71, 2390]
+rare_vault = [1863, 71, 2390]
+enchant_table = [1861, 71, 2394]
+altar = [1848, 72, 2356]
+region_min = [1794, 51, 2306]
+region_max = [1902, 120, 2416]
+spawn_points = [
+    [1866, 71, 2396],
+    [1858, 71, 2401],
+    [1848, 71, 2405],
+    [1837, 71, 2401],
+    [1833, 71, 2390],
+    [1837, 71, 2379],
+    [1848, 71, 2375],
+    [1859, 71, 2379],
+]
+loot_chests = [
+    { pos = [1842, 71, 2386], tier = "common", facing = "south" },
+    { pos = [1854, 71, 2386], tier = "uncommon", facing = "south" },
+    { pos = [1848, 71, 2396], tier = "rare", facing = "north" },
+]

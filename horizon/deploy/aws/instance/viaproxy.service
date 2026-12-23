@@ -1,0 +1,25 @@
+[Unit]
+Description=viaproxy game gateway
+RequiresMountsFor=/srv/horizon
+After=network-online.target velocity.service
+Requires=velocity.service
+ConditionPathExists=/etc/horizon/READY
+
+[Service]
+Type=simple
+User=horizon
+Group=horizon
+WorkingDirectory=/srv/horizon/viaproxy
+ExecStart=/usr/bin/java -Xms64M -Xmx384M -jar /opt/horizon/viaproxy.jar --nogui
+TimeoutStopSec=infinity
+SendSIGKILL=no
+Restart=on-failure
+RestartSec=10
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/srv/horizon/viaproxy
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

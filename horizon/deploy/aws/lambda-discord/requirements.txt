@@ -1,0 +1,2 @@
+# Build Linux wheels for the chosen Lambda architecture; boto3 ships in Lambda.
+PyNaCl>=1.5,<2

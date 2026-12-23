@@ -1,0 +1,38 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PAP",
+    "PBP",
+    " P "
+  ],
+  "key": {
+    "P": "#minecraft:planks",
+    "A": "minecraft:paper",
+    "B": "minecraft:barrel"
+  },
+  "result": {
+    "id": "minecraft:barrel",
+    "count": 1,
+    "components": {
+      "minecraft:custom_name": {
+        "text": "Mailbox",
+        "color": "gold",
+        "italic": false
+      },
+      "minecraft:lore": [
+        "Place to auto-register your mailbox!",
+        "Right-click for Mail Menu | /send <player>"
+      ],
+      "minecraft:custom_data": {
+        "leafmail_mailbox": true
+      },
+      "minecraft:item_model": "leafmail:mailbox",
+      "minecraft:custom_model_data": {
+        "floats": [
+          7401
+        ]
+      }
+    }
+  }
+}

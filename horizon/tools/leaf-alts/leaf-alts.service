@@ -1,0 +1,14 @@
+[Unit]
+Description=Leaf SMP alt-account watch (hashed IPs -> #bot-logs)
+After=leaf-viaproxy.service leaf-geyser.service
+[Service]
+User=ubuntu
+SupplementaryGroups=systemd-journal
+WorkingDirectory=/opt/leaf/server
+ExecStart=/usr/bin/python3 -u /usr/local/bin/leaf-alts
+Restart=always
+RestartSec=5
+UMask=0077
+LoadCredential=webhook:/etc/leaf/botlogs-webhook
+[Install]
+WantedBy=multi-user.target

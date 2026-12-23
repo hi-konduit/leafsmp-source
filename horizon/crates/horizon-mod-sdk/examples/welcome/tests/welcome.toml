@@ -1,0 +1,21 @@
+# Joins are greeted to everyone; a newcomer is announced once, even after a reload (storage).
+
+[[step]]
+join = "Alex"
+expect.told = []
+expect.broadcast = ["Welcome Alex to Leaf SMP!", "Alex is here for the first time"]
+
+[[step]]
+join = "Steve"
+expect.told = []
+expect.broadcast = ["Welcome Steve to Leaf SMP!", "Steve is here for the first time"]
+
+[[step]]
+leave = "Alex"
+expect.told = []
+
+[[step]]
+reload = true
+join = "Alex"
+expect.told = []
+expect.broadcast = ["Welcome Alex to Leaf SMP!"]

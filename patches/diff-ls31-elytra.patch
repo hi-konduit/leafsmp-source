@@ -1,0 +1,346 @@
+diff --color -ruN -x target -x .git -x .local -x skin-cache ./leaf-ls28-spawn-snap/horizon/crates/horizon-client/src/game/lan_actions.rs horizon/crates/horizon-client/src/game/lan_actions.rs
+--- ./leaf-ls28-spawn-snap/horizon/crates/horizon-client/src/game/lan_actions.rs	2026-12-08 21:48:05.124118984 -1000
++++ horizon/crates/horizon-client/src/game/lan_actions.rs	2026-12-17 21:33:54.760887107 -1000
+@@ -4251,6 +4251,8 @@
+         let g = &mut host.hub.guests[gi];
+         if g.health <= 0.0 && !g.dead {
+             g.dead = true;
++            // A dead player glides no more; the respawn starts upright.
++            g.clear_glide();
+             #[cfg(feature = "mods")]
+             horizon_client::lan::combat_tag::clear(&super::server_mods::uuid_string(g.uuid));
+             g.last_death = Some((g.dimension.clone(), g.position.map(|v| v.floor() as i32)));
+@@ -5207,18 +5209,37 @@
+             })
+             .unwrap_or(true);
+         let mut changed = None;
++        let mut stopped = false;
+         if let Some(g) = host.hub.guest_mut(conn) {
+             let gliding = start && !in_liquid;
+             if g.fall_flying != gliding {
+-                g.fall_flying = gliding;
++                if gliding {
++                    g.fall_flying = true;
++                } else {
++                    stopped = true;
++                }
+                 changed = Some((g.uuid, g.name.clone(), gliding));
+             }
+         }
++        if stopped {
++            self.guest_stop_gliding(host, conn);
++        }
+         if let Some((uuid, name, gliding)) = changed {
+             self.native_entity_toggle_glide(uuid, &name, gliding);
+         }
+     }
+ 
++    /// `LivingEntity.stopFallFlying`: the glide flag and the body's gliding
++    /// pose end together, and the player's own client is told (the shared
++    /// flags and the pose), so it leaves the 0.6-block glide box.
++    fn guest_stop_gliding(&mut self, host: &mut LanHost, conn: u32) {
++        if let Some(g) = host.hub.guest_mut(conn)
++            && g.clear_glide()
++        {
++            horizon_client::lan::hub::sync_glide_to_self(g);
++        }
++    }
++
+     /// `Player.canGlide`: not flying, airborne, not riding, no levitation, and
+     /// a glider that its next point of wear won't break.
+     fn guest_can_glide(&mut self, host: &mut LanHost, conn: u32) -> Option<bool> {
+@@ -5241,8 +5262,10 @@
+             return;
+         };
+         if !g.fall_flying {
+-            if let Some(m) = g.motion.as_mut() {
+-                m.fall_fly_ticks = 0;
++            // Not gliding: nothing may keep the glide pose or its tick count
++            // (a body left at `FallFlying` is cleared and the client told).
++            if g.clear_glide() {
++                horizon_client::lan::hub::sync_glide_to_self(g);
+             }
+             return;
+         }
+@@ -5254,9 +5277,7 @@
+             m.fall_distance = 1.0;
+         }
+         if self.guest_can_glide(host, conn) != Some(true) {
+-            if let Some(g) = host.hub.guest_mut(conn) {
+-                g.fall_flying = false;
+-            }
++            self.guest_stop_gliding(host, conn);
+             return;
+         }
+         self.as_guest(host, conn, |game| {
+diff --color -ruN -x target -x .git -x .local -x skin-cache ./leaf-ls28-spawn-snap/horizon/crates/horizon-client/src/lan/guest.rs horizon/crates/horizon-client/src/lan/guest.rs
+--- ./leaf-ls28-spawn-snap/horizon/crates/horizon-client/src/lan/guest.rs	2026-12-08 21:48:05.151118803 -1000
++++ horizon/crates/horizon-client/src/lan/guest.rs	2026-12-17 21:45:52.223818623 -1000
+@@ -698,13 +698,45 @@
+         } else if self.fall_flying {
+             Pose::FallFlying
+         } else if let Some(m) = &self.motion {
+-            m.pose
+-        } else if self.sneaking && !self.flying {
++            // The body keeps `FallFlying` until its own tick has run again. A
++            // glide that has ended (`fall_flying` is false) must not report it
++            // (LS-31: the 0.6 box and the glide pose stuck on the client).
++            if m.pose == Pose::FallFlying {
++                self.non_gliding_pose()
++            } else {
++                m.pose
++            }
++        } else {
++            self.non_gliding_pose()
++        }
++    }
++    /// The pose of a player who is not gliding, not sleeping and has no body
++    /// pose to take: crouching while sneaking on the ground, else standing.
++    fn non_gliding_pose(&self) -> Pose {
++        if self.sneaking && !self.flying {
+             Pose::Crouching
+         } else {
+             Pose::Standing
+         }
+     }
++    /// `LivingEntity.stopFallFlying` for the guest: the glide flag, the glide
++    /// tick count and the body's gliding pose are all cleared at once, so
++    /// nothing is left that reports `Pose::FallFlying`. True if anything
++    /// changed. The caller tells the player's client (`hub::sync_glide_to_self`).
++    pub fn clear_glide(&mut self) -> bool {
++        let mut changed = std::mem::replace(&mut self.fall_flying, false);
++        let to = self.non_gliding_pose();
++        if let Some(m) = self.motion.as_mut() {
++            m.fall_fly_ticks = 0;
++            if m.pose == Pose::FallFlying {
++                if m.set_pose(to).is_err() {
++                    m.pose = to;
++                }
++                changed = true;
++            }
++        }
++        changed
++    }
+     /// `Avatar.POSES` for the guest's pose, with its scale attribute: also for
+     /// a pose the client has announced (gliding) before the body's own tick
+     /// has taken it.
+@@ -1398,6 +1430,7 @@
+ mod tests {
+     use super::*;
+     use horizon_protocol::buf::{Codec, Reader, Writer};
++    use horizon_protocol::entity_data::Value;
+     use horizon_protocol::item::{Component, component};
+     use horizon_world::nbt::Tag;
+ 
+@@ -1591,6 +1624,135 @@
+         )
+     }
+ 
++    /// A guest, with the end of its connection to read what it was sent.
++    fn guest_with_rx(position: [f64; 3]) -> (Guest, std::sync::mpsc::Receiver<crate::lan::Out>) {
++        let (tx, rx) = std::sync::mpsc::channel();
++        let g = Guest::new(
++            Joined {
++                conn: 0,
++                uuid: 0,
++                name: "guest".into(),
++                properties: Vec::new(),
++                info: ClientInformation::new(8),
++                brand: String::new(),
++                sender: PlayerSender::new(tx, Arc::new(std::sync::atomic::AtomicUsize::new(0))),
++                latency: Arc::new(AtomicI32::new(0)),
++                address: "127.0.0.1:1".parse().unwrap(),
++            },
++            1,
++            position,
++            10,
++        );
++        (g, rx)
++    }
++
++    /// The `SetEntityData` packets in `rx`, as `(index, value)` lists.
++    fn sent_entity_data(
++        rx: &std::sync::mpsc::Receiver<crate::lan::Out>,
++    ) -> Vec<Vec<(u8, Value)>> {
++        let mut sent = Vec::new();
++        while let Ok(out) = rx.try_recv() {
++            let crate::lan::Out::Packet(body) = out else {
++                continue;
++            };
++            let mut r = Reader::new(&body);
++            let id = r.varint().unwrap();
++            if let Ok(play::Clientbound::SetEntityData(p)) = play::Clientbound::decode(id, r.rest())
++            {
++                sent.push(p.values.into_iter().map(|v| (v.0, v.2)).collect());
++            }
++        }
++        sent
++    }
++
++    /// LS-31: a glide that ended (`fall_flying` false) never reports
++    /// `FallFlying`, even when the body's own pose was left at it: standing
++    /// (1.8 tall), or crouching while sneaking, never the 0.6 box.
++    #[test]
++    fn an_ended_glide_never_reports_the_gliding_pose_or_box() {
++        let Some((_assets, resources)) = resources() else {
++            return;
++        };
++        let mut g = guest_at([0.5, 64.0, 0.5]);
++        let mut m = PlayerMotion::new(&resources, Vec3::new(0.5, 64.0, 0.5)).unwrap();
++        m.set_pose(Pose::FallFlying).unwrap();
++        g.motion = Some(Box::new(m));
++        g.fall_flying = false;
++        assert_eq!(g.pose(), Pose::Standing);
++        let d = g.dimensions();
++        assert_dims(d, (0.6, 1.8, 1.62), "standing after the glide");
++        g.sneaking = true;
++        assert_eq!(g.pose(), Pose::Crouching);
++        assert_dims(g.dimensions(), (0.6, 1.5, 1.27), "sneaking after the glide");
++        // A flying (creative) sneaker stands.
++        g.flying = true;
++        assert_eq!(g.pose(), Pose::Standing);
++        // While the glide lasts it is still the gliding pose.
++        g.fall_flying = true;
++        assert_eq!(g.pose(), Pose::FallFlying);
++    }
++
++    /// Without a body, an ended glide is standing or crouching too.
++    #[test]
++    fn a_guest_without_a_body_is_not_gliding_unless_it_glides() {
++        let mut g = guest_at([0.5, 64.0, 0.5]);
++        assert_eq!(g.pose(), Pose::Standing);
++        g.sneaking = true;
++        assert_eq!(g.pose(), Pose::Crouching);
++        g.fall_flying = true;
++        assert_eq!(g.pose(), Pose::FallFlying);
++    }
++
++    /// LS-31: the end of a glide clears the flag, the body's pose and the
++    /// glide ticks, and tells the player's own client in one `SetEntityData`:
++    /// the shared flags without the fall-flying bit (0x80) and the pose.
++    #[test]
++    fn ending_a_glide_tells_the_player_the_flags_and_the_pose() {
++        let Some((_assets, resources)) = resources() else {
++            return;
++        };
++        let (mut g, rx) = guest_with_rx([0.5, 64.0, 0.5]);
++        let mut m = PlayerMotion::new(&resources, Vec3::new(0.5, 64.0, 0.5)).unwrap();
++        m.set_pose(Pose::FallFlying).unwrap();
++        m.fall_fly_ticks = 37;
++        g.motion = Some(Box::new(m));
++        g.fall_flying = true;
++        g.sent_shared = i8::MIN;
++        assert!(g.clear_glide());
++        assert!(!g.fall_flying);
++        let m = g.motion.as_ref().unwrap();
++        assert_eq!(m.pose, Pose::Standing);
++        assert_eq!(m.fall_fly_ticks, 0);
++        assert_dims(m.dimensions, (0.6, 1.8, 1.62), "the body's box");
++        crate::lan::hub::sync_glide_to_self(&mut g);
++        let sent = sent_entity_data(&rx);
++        assert_eq!(sent.len(), 1, "one packet: {sent:?}");
++        let [(0, Value::Byte(flags)), (6, Value::Id(pose))] = sent[0][..] else {
++            panic!("flags and pose: {:?}", sent[0]);
++        };
++        assert_eq!(flags & i8::MIN, 0, "fall-flying bit 0x80 cleared");
++        assert_eq!(pose, Pose::Standing.id());
++        assert_ne!(pose, Pose::FallFlying.id());
++        assert_eq!(g.sent_shared, flags);
++        // Nothing left to clear: no change.
++        assert!(!g.clear_glide());
++    }
++
++    /// A sneaking player who stops gliding is sent crouching (5).
++    #[test]
++    fn a_sneaking_player_who_stops_gliding_is_sent_crouching() {
++        let (mut g, rx) = guest_with_rx([0.5, 64.0, 0.5]);
++        g.fall_flying = true;
++        g.sneaking = true;
++        assert!(g.clear_glide());
++        crate::lan::hub::sync_glide_to_self(&mut g);
++        let sent = sent_entity_data(&rx);
++        let [(0, Value::Byte(flags)), (6, Value::Id(5))] = sent[0][..] else {
++            panic!("{:?}", sent[0]);
++        };
++        assert_eq!(flags, 0x02, "only the sneaking bit");
++    }
++
+     #[test]
+     fn the_client_has_loaded_once_it_says_so_or_after_60_ticks_and_not_while_dead() {
+         let mut g = guest_at([0.0; 3]);
+diff --color -ruN -x target -x .git -x .local -x skin-cache ./leaf-ls28-spawn-snap/horizon/crates/horizon-client/src/lan/hub.rs horizon/crates/horizon-client/src/lan/hub.rs
+--- ./leaf-ls28-spawn-snap/horizon/crates/horizon-client/src/lan/hub.rs	2026-12-17 18:41:02.713046698 -1000
++++ horizon/crates/horizon-client/src/lan/hub.rs	2026-12-17 21:33:54.764887236 -1000
+@@ -3416,10 +3416,18 @@
+         let g = &mut self.guests[i];
+         let shared = shared_flags(g.sneaking, g.sprinting, &guest_body(g));
+         if shared != g.sent_shared {
++            // A glide that starts or ends moves the pose with the flag
++            // (`Player.getDesiredPose`): the player's client keeps the glide
++            // pose, and its 0.6 box, until the server sends the new one.
++            let glide_changed = (shared ^ g.sent_shared) & i8::MIN != 0;
+             g.sent_shared = shared;
++            let mut values = vec![(0, serializer::BYTE, Value::Byte(shared))];
++            if glide_changed {
++                values.push((6, serializer::POSE, Value::Id(g.pose().id())));
++            }
+             g.send(&C::SetEntityData(play::SetEntityData {
+                 id: g.entity_id,
+-                values: vec![(0, serializer::BYTE, Value::Byte(shared))],
++                values,
+             }));
+         }
+         // ServerPlayer.updateOptions: the skin parts go to the player too, so
+@@ -5097,6 +5105,7 @@
+         // Entity.setRemoved (KILLED) stops its riding; the new player rides
+         // nothing.
+         g.stop_riding();
++        g.clear_glide();
+         // ServerLevel.removePlayerImmediately: every entity paired with the dead player is
+         // removed (ServerEntity.removePairing, one packet each). Its chunks are dropped
+         // without ForgetLevelChunk (PlayerChunkSender.dropChunk skips dead players): the
+@@ -5428,6 +5437,22 @@
+     raw(ids::TICKING_STATE, w.data)
+ }
+ 
++/// A glide that ended: the player's own client gets the shared flags (the
++/// fall-flying bit 0x80 cleared) and `Entity.DATA_POSE` in one
++/// `SetEntityData`, now, instead of at the next sync. The others follow from
++/// the entity tracker, which reads the same state (`guest_body`).
++pub fn sync_glide_to_self(g: &mut Guest) {
++    let shared = shared_flags(g.sneaking, g.sprinting, &guest_body(g));
++    g.sent_shared = shared;
++    g.send(&C::SetEntityData(play::SetEntityData {
++        id: g.entity_id,
++        values: vec![
++            (0, serializer::BYTE, Value::Byte(shared)),
++            (6, serializer::POSE, Value::Id(g.pose().id())),
++        ],
++    }));
++}
++
+ /// What the others see of a guest's body, from its server-side state.
+ pub fn guest_body(g: &Guest) -> BodyFlags {
+     let m = g.motion.as_deref();
+diff --color -ruN -x target -x .git -x .local -x skin-cache ./leaf-ls28-spawn-snap/horizon/crates/horizon-client/src/pose.rs horizon/crates/horizon-client/src/pose.rs
+--- ./leaf-ls28-spawn-snap/horizon/crates/horizon-client/src/pose.rs	2026-12-08 21:48:05.170171646 -1000
++++ horizon/crates/horizon-client/src/pose.rs	2026-12-17 21:33:48.160175738 -1000
+@@ -30,6 +30,18 @@
+             _ => Self::Standing,
+         }
+     }
++    /// `Pose.id`, the number `Entity.DATA_POSE` carries on the wire (the
++    /// inverse of `from_id`).
++    pub fn id(self) -> i32 {
++        match self {
++            Self::Standing => 0,
++            Self::FallFlying => 1,
++            Self::Sleeping => 2,
++            Self::Swimming => 3,
++            Self::SpinAttack => 4,
++            Self::Crouching => 5,
++        }
++    }
+     pub fn name(self) -> &'static str {
+         match self {
+             Self::Standing => "STANDING",

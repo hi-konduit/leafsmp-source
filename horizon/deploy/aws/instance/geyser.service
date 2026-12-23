@@ -1,0 +1,25 @@
+[Unit]
+Description=geyser game gateway
+RequiresMountsFor=/srv/horizon
+After=network-online.target viaproxy.service
+Requires=viaproxy.service
+ConditionPathExists=/etc/horizon/READY
+
+[Service]
+Type=simple
+User=horizon
+Group=horizon
+WorkingDirectory=/srv/horizon/geyser
+ExecStart=/usr/bin/java -Xms64M -Xmx384M -jar /opt/horizon/geyser.jar
+TimeoutStopSec=infinity
+SendSIGKILL=no
+Restart=on-failure
+RestartSec=10
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/srv/horizon/geyser
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

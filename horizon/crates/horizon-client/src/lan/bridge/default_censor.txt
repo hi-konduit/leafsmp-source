@@ -1,0 +1,44 @@
+# Leaf SMP chat filter: words replaced with *** in game chat, Discord -> game and game -> Discord.
+# One word per line, lowercase letters. '#' starts a comment.
+# Words of 5 letters or fewer match only as a whole word (plus common endings such as -s, -ed, -er, -ing),
+# so "class", "assassin" and "Scunthorpe" are safe. Longer words match inside other words.
+# Prefix '=' forces whole-word matching, '~' forces matching inside words.
+# Spacing, punctuation, leetspeak (f.u.c.k, f u c k, sh1t, a$$) and repeated letters (fuuuck) are normalised first.
+fuck
+fucker
+fucking
+motherfucker
+shit
+shitty
+shite
+bullshit
+bitch
+bitches
+bastard
+cunt
+dick
+dickhead
+cock
+cocksucker
+pussy
+asshole
+ass
+arse
+whore
+slut
+piss
+wank
+wanker
+twat
+bollocks
+prick
+douche
+douchebag
+jackass
+dumbass
+cum
+porn
+dildo
+penis
+vagina
+anal

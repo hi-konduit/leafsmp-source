@@ -1,0 +1,10 @@
+{
+  "replace": true,
+  "values": [
+    "minecraft:binding_curse",
+    "minecraft:vanishing_curse",
+    "minecraft:frost_walker",
+    "minecraft:mending",
+    "minecraft:wind_burst"
+  ]
+}

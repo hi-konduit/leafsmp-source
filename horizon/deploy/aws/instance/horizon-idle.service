@@ -1,0 +1,9 @@
+[Unit]
+Description=Check Horizon for fifteen minutes of continuous empty time
+After=horizon.service
+ConditionPathExists=/etc/horizon/READY
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/horizon/idle-shutdown.py
+TimeoutStartSec=infinity

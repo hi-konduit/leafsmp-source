@@ -1,0 +1,24 @@
+{
+  "format_version": 2,
+  "items": {
+    "minecraft:barrel": [
+      {
+        "type": "definition",
+        "model": "leafmail:mailbox",
+        "bedrock_identifier": "leafmail:mailbox",
+        "display_name": "Mailbox",
+        "bedrock_options": {
+          "icon": "leafmail_mailbox",
+          "allow_offhand": true,
+          "display_handheld": false
+        },
+        "predicate": {
+          "type": "range_dispatch",
+          "property": "custom_model_data",
+          "index": 0,
+          "threshold": 7401
+        }
+      }
+    ]
+  }
+}

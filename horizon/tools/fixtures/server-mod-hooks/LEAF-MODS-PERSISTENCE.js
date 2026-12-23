@@ -1,0 +1,16 @@
+const fs = require('node:fs')
+const path = require('node:path')
+const { runCheck, command, waitFor } = require('../lib')
+const { layout } = require('../slot')
+runCheck('LEAF-MODS-PERSISTENCE', async bot => {
+  const root = layout().dir
+  const events = () => fs.readFileSync(path.join(root, 'logs/LEAF-MODS-PERSISTENCE.events.jsonl'), 'utf8')
+    .trim().split('\n').map(s => JSON.parse(s)).filter(e => e.type === 'chat').map(e => e.text)
+  const seen = fs.readFileSync(path.join(root, 'horizon-mods/.horizon-mod-data/welcome/seen'), 'utf8').split('\n')
+  if (!seen.includes(bot._client.uuid)) throw new Error('player UUID missing from persisted welcome storage')
+  await waitFor(() => events().some(s => s.includes('[Welcome] Welcome, HarnessBot!')), 5000, 'no welcome after restart')
+  await command(bot, 'online')
+  await waitFor(() => events().some(s => s === 'HarnessBot (overworld)'), 5000, 'no command after restart')
+  if (events().some(s => s.includes('HarnessBot is here for the first time'))) throw new Error('welcome storage was lost across restart')
+  console.log('PASS persisted UUID, welcome and command after restart; no newcomer announcement')
+})

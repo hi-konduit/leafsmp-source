@@ -1,0 +1,30 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Leaf SMP Mail Pack",
+    "description": "Mailbox icon and grey Pigeon parrot",
+    "uuid": "6b0f3d2e-9a41-4c57-8e1d-2f7a5c9b04e1",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      21,
+      0
+    ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "description": "Leaf SMP mail textures",
+      "uuid": "c3e18a57-4d92-4f06-b7a3-91d5e60f2b78",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ]
+}

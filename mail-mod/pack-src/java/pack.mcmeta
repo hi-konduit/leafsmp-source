@@ -1,0 +1,10 @@
+{
+  "pack": {
+    "description": "Leaf SMP Mail Pack: Mailbox block and grey-parrot Pigeon",
+    "min_format": 75,
+    "max_format": [
+      999,
+      0
+    ]
+  }
+}

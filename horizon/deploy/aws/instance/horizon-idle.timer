@@ -1,0 +1,11 @@
+[Unit]
+Description=Poll Horizon players every minute
+
+[Timer]
+OnBootSec=60
+OnUnitInactiveSec=60
+AccuracySec=1
+Unit=horizon-idle.service
+
+[Install]
+WantedBy=timers.target

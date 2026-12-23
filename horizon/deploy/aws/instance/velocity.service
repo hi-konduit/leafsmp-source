@@ -1,0 +1,25 @@
+[Unit]
+Description=velocity game gateway
+RequiresMountsFor=/srv/horizon
+After=network-online.target horizon.service
+Requires=horizon.service
+ConditionPathExists=/etc/horizon/READY
+
+[Service]
+Type=simple
+User=horizon
+Group=horizon
+WorkingDirectory=/srv/horizon/velocity
+ExecStart=/usr/bin/java -Xms64M -Xmx192M -jar /opt/horizon/velocity.jar
+TimeoutStopSec=infinity
+SendSIGKILL=no
+Restart=on-failure
+RestartSec=10
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/srv/horizon/velocity
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

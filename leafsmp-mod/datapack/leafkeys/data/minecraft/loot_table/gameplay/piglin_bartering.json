@@ -1,0 +1,5 @@
+{
+  "type": "minecraft:barter",
+  "pools": [],
+  "random_sequence": "minecraft:gameplay/piglin_bartering"
+}

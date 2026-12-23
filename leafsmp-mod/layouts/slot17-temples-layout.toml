@@ -1,0 +1,240 @@
+# Real POI coordinates for the world-automtn server (test slot 17), from the builders' poi-layout.json files.
+# Install as <mod data>/temples-layout.toml (tools/leaf/install_slot17_keys.sh does). The compiled-in layout stays the
+# placeholder one the m4 harness uses, because that one's coordinates are safe to bulldoze.
+# Spring, Summer and Winter: vault blocks sit two blocks either side of each POI's existing loot chest. Autumn: the vaults
+# stand in the Root Cellar and the Harvest Crypt, the waves and hidden chests are laid out here; the enchanting table is next to its altar.
+schema = 1
+
+[temples.autumn]
+season = "autumn"
+name = "Fallkeep Cascade"
+dimension = "minecraft:overworld"
+
+[temples.autumn.waves]
+arena_center = [-2449, 66, 786]
+arena_radius = 23.0
+# No legacy daily chest any more: the hidden loot chests below replace it (restock every 25 min, see [temples.chests]).
+# Regular Vault: the Root Cellar at the deepest end of the grotto. Rare Vault: the Harvest Crypt in the south-east hill,
+# past the arena. Both are built by vault-display.cmds in the Autumn staging dir (the mod places the vault blocks).
+regular_vault = [-2498, 71, 818]
+rare_vault = [-2422, 66, 805]
+altar = [-2490, 77, 781]
+enchant_table = [-2486, 77, 781]
+region_min = [-2576, 52, 716]
+region_max = [-2408, 126, 851]
+# Where the always-on waves spawn (feet cells with solid floor, spread through the build), then the hidden chests.
+spawn_points = [
+    [-2437, 66, 782],
+    [-2470, 67, 786],
+    [-2449, 66, 807],
+    [-2455, 66, 766],
+    [-2432, 66, 798],
+    [-2454, 66, 791],
+    [-2440, 66, 768],
+    [-2476, 72, 762],
+    [-2487, 72, 750],
+    [-2487, 73, 766],
+    [-2478, 77, 764],
+    [-2471, 72, 768],
+    [-2488, 76, 771],
+    [-2492, 76, 792],
+    [-2492, 76, 781],
+    [-2492, 71, 799],
+    [-2480, 71, 810],
+    [-2499, 71, 810],
+    [-2478, 70, 794],
+    [-2508, 83, 744],
+    [-2500, 84, 796],
+    [-2442, 66, 821],
+    [-2461, 66, 791],
+    [-2472, 71, 764],
+    [-2424, 66, 801],
+    [-2420, 66, 800],
+    [-2497, 71, 813],
+]
+loot_chests = [
+    { pos = [-2480, 77, 769], tier = "rare", facing = "north" },
+    { pos = [-2483, 74, 807], tier = "rare", facing = "south" },
+    { pos = [-2444, 66, 809], tier = "rare", facing = "south" },
+    { pos = [-2490, 75, 753], tier = "uncommon", facing = "south" },
+    { pos = [-2486, 71, 789], tier = "uncommon", facing = "north" },
+    { pos = [-2500, 71, 804], tier = "uncommon", facing = "east" },
+    { pos = [-2436, 66, 789], tier = "uncommon", facing = "east" },
+    { pos = [-2497, 84, 759], tier = "uncommon", facing = "east" },
+    { pos = [-2477, 72, 752], tier = "common", facing = "south" },
+    { pos = [-2474, 72, 758], tier = "common", facing = "west" },
+    { pos = [-2487, 76, 777], tier = "common", facing = "west" },
+    { pos = [-2481, 70, 798], tier = "common", facing = "north" },
+    { pos = [-2450, 66, 802], tier = "common", facing = "north" },
+]
+
+[temples.spring]
+season = "spring"
+name = "Bloomhold Manor"
+dimension = "minecraft:overworld"
+
+[temples.spring.waves]
+arena_center = [-635, 111, 253]
+arena_radius = 14.0
+chest = [-687, 114, 226]
+regular_vault = [-689, 114, 226]
+rare_vault = [-685, 114, 226]
+altar = [-698, 116, 258]
+region_min = [-716, 96, 202]
+region_max = [-608, 160, 294]
+# Where the always-on waves spawn (feet cells with solid floor, found by a flood fill from the warp spot), then the hidden chests.
+spawn_points = [
+    [-708, 106, 213],
+    [-703, 114, 257],
+    [-701, 113, 278],
+    [-696, 121, 238],
+    [-695, 114, 225],
+    [-685, 113, 272],
+    [-683, 113, 255],
+    [-681, 114, 220],
+    [-677, 121, 238],
+    [-669, 130, 286],
+    [-662, 113, 270],
+    [-659, 114, 230],
+    [-654, 113, 248],
+    [-647, 111, 236],
+    [-643, 107, 210],
+    [-643, 133, 285],
+    [-640, 111, 263],
+    [-633, 111, 240],
+    [-631, 119, 275],
+    [-629, 112, 222],
+    [-629, 125, 253],
+    [-617, 111, 245],
+    [-617, 111, 263],
+    [-616, 107, 210],
+    [-616, 128, 268],
+    [-616, 132, 286],
+]
+loot_chests = [
+    { pos = [-619, 111, 261], tier = "rare", facing = "south" },
+    { pos = [-630, 119, 275], tier = "rare", facing = "west" },
+    { pos = [-619, 111, 245], tier = "rare", facing = "north" },
+    { pos = [-652, 111, 239], tier = "uncommon", facing = "east" },
+    { pos = [-693, 113, 254], tier = "uncommon", facing = "east" },
+    { pos = [-654, 113, 253], tier = "uncommon", facing = "west" },
+    { pos = [-682, 113, 270], tier = "uncommon", facing = "south" },
+    { pos = [-664, 121, 236], tier = "uncommon", facing = "north" },
+    { pos = [-696, 114, 228], tier = "common", facing = "east" },
+    { pos = [-680, 114, 231], tier = "common", facing = "south" },
+    { pos = [-668, 114, 224], tier = "common", facing = "east" },
+    { pos = [-655, 114, 226], tier = "common", facing = "south" },
+    { pos = [-666, 113, 270], tier = "common", facing = "south" },
+]
+
+[temples.winter]
+season = "winter"
+name = "Rimeheart Refuge"
+dimension = "minecraft:overworld"
+
+[temples.winter.waves]
+arena_center = [-1036, 147, -560]
+arena_radius = 14.0
+chest = [-1089, 155, -525]
+regular_vault = [-1091, 155, -525]
+rare_vault = [-1087, 155, -525]
+altar = [-1036, 155, -522]
+region_min = [-1124, 110, -614]
+region_max = [-997, 190, -487]
+# Where the always-on waves spawn (feet cells with solid floor, found by a flood fill from the warp spot), then the hidden chests.
+spawn_points = [
+    [-1104, 154, -566],
+    [-1104, 154, -535],
+    [-1104, 154, -510],
+    [-1101, 154, -582],
+    [-1092, 155, -550],
+    [-1086, 154, -509],
+    [-1086, 155, -528],
+    [-1083, 155, -570],
+    [-1073, 154, -536],
+    [-1072, 155, -552],
+    [-1068, 154, -511],
+    [-1065, 154, -575],
+    [-1061, 154, -525],
+    [-1055, 147, -546],
+    [-1051, 154, -535],
+    [-1051, 154, -509],
+    [-1046, 147, -569],
+    [-1043, 154, -524],
+    [-1042, 147, -555],
+    [-1037, 154, -510],
+    [-1030, 147, -546],
+    [-1029, 154, -522],
+    [-1024, 147, -568],
+    [-1022, 154, -509],
+    [-1014, 154, -527],
+    [-1014, 169, -546],
+]
+loot_chests = [
+    { pos = [-1036, 147, -576], tier = "rare", facing = "south" },
+    { pos = [-1021, 147, -560], tier = "rare", facing = "west" },
+    { pos = [-1050, 147, -570], tier = "rare", facing = "north" },
+    { pos = [-1069, 155, -520], tier = "uncommon", facing = "east" },
+    { pos = [-1076, 155, -549], tier = "uncommon", facing = "south" },
+    { pos = [-1095, 155, -553], tier = "uncommon", facing = "south" },
+    { pos = [-1041, 154, -518], tier = "uncommon", facing = "north" },
+    { pos = [-1089, 155, -532], tier = "uncommon", facing = "north" },
+    { pos = [-1088, 155, -515], tier = "common", facing = "west" },
+    { pos = [-1097, 155, -567], tier = "common", facing = "north" },
+    { pos = [-1068, 155, -562], tier = "common", facing = "east" },
+    { pos = [-1085, 155, -574], tier = "common", facing = "south" },
+    { pos = [-1050, 147, -550], tier = "common", facing = "south" },
+]
+
+[temples.summer]
+season = "summer"
+name = "Helion Crucible"
+dimension = "minecraft:the_nether"
+
+[temples.summer.waves]
+arena_center = [25, 65, -166]
+arena_radius = 11.0
+chest = [-34, 65, -145]
+regular_vault = [-30, 65, -145]
+rare_vault = [-32, 65, -145]
+altar = [-12, 75, -179]
+region_min = [-50, 44, -206]
+region_max = [50, 123, -114]
+# Where the always-on waves spawn (feet cells with solid floor, found by a flood fill from the warp spot), then the hidden chests.
+spawn_points = [
+    [-41, 71, -166],
+    [-34, 74, -135],
+    [-24, 72, -192],
+    [-19, 72, -126],
+    [-15, 72, -160],
+    [-9, 74, -179],
+    [-2, 70, -125],
+    [6, 65, -189],
+    [6, 65, -143],
+    [10, 65, -180],
+    [10, 65, -152],
+    [14, 65, -171],
+    [15, 65, -161],
+    [17, 76, -197],
+    [19, 65, -150],
+    [20, 65, -182],
+    [24, 65, -174],
+    [24, 65, -165],
+    [26, 84, -169],
+    [27, 75, -128],
+    [28, 65, -154],
+    [33, 65, -172],
+    [36, 65, -162],
+    [41, 75, -143],
+]
+loot_chests = [
+    { pos = [32, 65, -177], tier = "rare", facing = "west" },
+    { pos = [36, 65, -171], tier = "rare", facing = "south" },
+    { pos = [24, 65, -179], tier = "rare", facing = "east" },
+    { pos = [34, 65, -159], tier = "uncommon", facing = "north" },
+    { pos = [14, 65, -171], tier = "uncommon", facing = "north" },
+    { pos = [-1, 70, -125], tier = "uncommon", facing = "west" },
+    { pos = [13, 65, -164], tier = "uncommon", facing = "south" },
+    { pos = [29, 65, -154], tier = "uncommon", facing = "north" },
+    { pos = [22, 65, -155], tier = "common", facing = "north" },
+]

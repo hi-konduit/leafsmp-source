@@ -1,0 +1,2475 @@
+# Seasonal temples: four always-on resource POIs. Every rate, time and amount of the temple gameplay lives here.
+# Old configs without this section use these values.
+[temples]
+enabled = true
+# Ticks between scans of players (entering, leaving, who is inside).
+scan_ticks = 10
+# Ticks between polls of the spawned mobs (kills, leash).
+poll_ticks = 10
+# Ticks between spawn attempts of a POI that has a player inside, and the most mobs spawned per attempt.
+spawn_ticks = 20
+spawn_burst = 2
+# A POI's mobs are removed once nobody has been inside for this many seconds.
+empty_despawn_seconds = 60
+# The mob cap is base + base/2 per extra player inside, never above this many times the base.
+cap_ceiling = 3
+# Mobs spawn this many blocks inside the arena edge; one that gets more than leash_margin blocks outside the
+# arena circle is teleported back to where it spawned.
+spawn_inset = 3.0
+leash_margin = 2.0
+# Blocks above and below the arena center a spawn point searches for solid ground.
+spawn_search_up = 4
+spawn_search_down = 10
+# Kill credit: a kill by a player is good this long for the missing mob of that kind. A mob unseen for
+# vanish_seconds with a player within vanish_radius blocks of where it was last seen counts as dead (no drops);
+# unseen for lost_seconds with nobody near it is written off the same way.
+kill_credit_seconds = 20
+vanish_seconds = 10
+vanish_radius = 32.0
+lost_seconds = 60
+# XP orbs from temple mobs, percent of vanilla.
+xp_percent = 25
+# Combat blocks and items (players may place them in a POI that has combat = true): they are cleared this many
+# seconds after the first one is used, and when the POI empties. Structure blocks are never touched.
+combat_cleanup_seconds = 180
+boss_empty_seconds = 1800
+# Minutes between passes that put every changed structure block back as built (0 = off), and blocks checked per tick.
+repair_minutes = 3
+repair_per_tick = 4000
+# Self-repair from the golden snapshots an admin saves with `/leaf poi snapshot <poi|all>`: minutes between passes that
+# put back every block that differs from the snapshot (0 = off), blocks compared per tick, blocks put back per tick,
+# and how far (blocks) players are told "The <POI> mends itself" (0 = nobody). Nothing is repaired until a snapshot exists.
+mend_minutes = 15
+mend_per_tick = 4000
+mend_sets_per_tick = 64
+mend_notify_radius = 48.0
+combat_items = [
+  "respawn_anchor", "end_crystal", "tnt", "tnt_minecart", "minecart", "rail", "powered_rail", "detector_rail",
+  "activator_rail", "redstone_torch", "lever", "stone_button", "oak_button", "stone_pressure_plate", "glowstone",
+]
+# One entry per POI. `hint` is what the entry title and action bar say after the POI's name.
+# restock_hours > 0 gives the POI a loot chest (layout `chest`) that refills on that schedule.
+[[temples.poi]]
+id = "spring"
+base = 12
+difficulty = "Easiest"
+resource = "Iron"
+hint = "Iron. Kill Iron Zombies."
+loot = "Iron ingots and the odd iron block from Iron Zombies. Villagers trade here and iron golems defend them."
+
+[[temples.poi]]
+id = "summer"
+base = 10
+difficulty = "Medium"
+resource = "Nether combat loot"
+hint = "Blaze rods, gold and PvP gear. Kill blazes and piglins."
+loot = "Blaze rods, gold and the odd ghast tear. The vault holds respawn anchors, end crystals, glowstone, ghast tears, blaze rods, TNT and rails."
+restock_hours = 48
+combat = true
+restock_boss = "minecraft:wither"
+
+[[temples.poi]]
+id = "autumn"
+base = 10
+difficulty = "Hard"
+resource = "Speed enchants"
+hint = "Survive six waves, loot chests, win books."
+loot = "Enchanted books (Swift Sneak III, Soul Speed III, Lunge III) at low odds from the harvest mobs, keys for the two vaults, and hidden chests that refill every 25 minutes."
+restock_hours = 24
+
+[[temples.poi]]
+id = "winter"
+base = 8
+difficulty = "Hardest"
+resource = "Totems"
+hint = "Totems of Undying. Kill evokers. Beware the Warden."
+loot = "Totems of Undying from evokers. Ravagers, creepers and one Warden guard the dome."
+
+# ------------------------------------------------------------------ Spring: Iron
+[[temples.roster]]
+temple = "spring"
+key = "iron_zombie"
+kind = "minecraft:zombie"
+weight = 1
+health = 30.0
+name = "Iron Zombie"
+fire_resistant = true
+
+[[temples.roster]]
+temple = "spring"
+key = "villager"
+kind = "minecraft:villager"
+guard = 4
+respawn_seconds = 120
+spread = 6.0
+vanilla_loot = true
+
+[[temples.roster]]
+temple = "spring"
+key = "iron_golem"
+kind = "minecraft:iron_golem"
+guard = 1
+respawn_seconds = 180
+spread = 8.0
+vanilla_loot = true
+
+[[temples.drops]]
+temple = "spring"
+from = "iron_zombie"
+item = "minecraft:iron_ingot"
+min = 1
+max = 3
+
+[[temples.drops]]
+temple = "spring"
+from = "iron_zombie"
+item = "minecraft:iron_block"
+chance = 0.03
+
+# ------------------------------------------------------------------ Summer: Nether combat loot
+[[temples.roster]]
+temple = "summer"
+key = "blaze"
+kind = "minecraft:blaze"
+weight = 5
+
+[[temples.roster]]
+temple = "summer"
+key = "piglin"
+kind = "minecraft:piglin"
+weight = 5
+mainhand = "minecraft:golden_sword"
+fire_resistant = true
+
+[[temples.drops]]
+temple = "summer"
+from = "blaze"
+item = "minecraft:blaze_rod"
+min = 1
+max = 2
+chance = 0.6
+
+[[temples.drops]]
+temple = "summer"
+from = "piglin"
+item = "minecraft:gold_ingot"
+min = 1
+max = 3
+chance = 0.7
+
+[[temples.drops]]
+temple = "summer"
+from = "*"
+item = "minecraft:ghast_tear"
+chance = 0.05
+
+# The vault (layout chest): the first player to click it takes all of this; it refills on the schedule.
+[[temples.drops]]
+temple = "summer"
+from = "vault"
+item = "minecraft:golden_apple"
+min = 2
+max = 4
+
+[[temples.drops]]
+temple = "summer"
+from = "vault"
+item = "minecraft:wind_charge"
+min = 8
+max = 16
+
+[[temples.drops]]
+temple = "summer"
+from = "vault"
+item = "minecraft:diamond"
+min = 2
+max = 4
+
+[[temples.drops]]
+temple = "summer"
+from = "vault"
+item = "minecraft:totem_of_undying"
+min = 1
+max = 1
+chance = 0.05
+
+[[temples.drops]]
+temple = "summer"
+from = "vault"
+item = "minecraft:glowstone"
+min = 16
+max = 32
+
+[[temples.drops]]
+temple = "summer"
+from = "vault"
+item = "minecraft:ghast_tear"
+min = 2
+max = 4
+
+[[temples.drops]]
+temple = "summer"
+from = "vault"
+item = "minecraft:blaze_rod"
+min = 8
+max = 16
+
+[[temples.drops]]
+temple = "summer"
+from = "vault"
+item = "minecraft:tnt"
+min = 16
+max = 32
+
+[[temples.drops]]
+temple = "summer"
+from = "vault"
+item = "minecraft:rail"
+min = 32
+max = 64
+
+# ------------------------------------------------------------------ Autumn: speed enchants
+[[temples.roster]]
+temple = "autumn"
+key = "vex"
+kind = "minecraft:vex"
+weight = 1
+speed = 1
+
+[[temples.roster]]
+temple = "autumn"
+key = "killer_rabbit"
+kind = "minecraft:rabbit"
+weight = 1
+speed = 2
+name = "Killer Rabbit"
+extra = "RabbitType:99"
+
+[[temples.drops]]
+temple = "autumn"
+from = "*"
+item = "minecraft:enchanted_book"
+components = '"minecraft:stored_enchantments":{"minecraft:swift_sneak":3}'
+chance = 0.005
+
+[[temples.drops]]
+temple = "autumn"
+from = "*"
+item = "minecraft:enchanted_book"
+components = '"minecraft:stored_enchantments":{"minecraft:soul_speed":3}'
+chance = 0.005
+
+[[temples.drops]]
+temple = "autumn"
+from = "*"
+item = "minecraft:enchanted_book"
+components = '"minecraft:stored_enchantments":{"minecraft:lunge":3}'
+chance = 0.005
+
+[[temples.drops]]
+temple = "autumn"
+from = "killer_rabbit"
+item = "minecraft:rabbit_foot"
+chance = 0.15
+
+# The small daily chest.
+[[temples.drops]]
+temple = "autumn"
+from = "vault"
+item = "minecraft:golden_carrot"
+min = 6
+max = 12
+
+[[temples.drops]]
+temple = "autumn"
+from = "vault"
+item = "minecraft:experience_bottle"
+min = 4
+max = 8
+
+[[temples.drops]]
+temple = "autumn"
+from = "vault"
+item = "minecraft:enchanted_book"
+components = '"minecraft:stored_enchantments":{"minecraft:swift_sneak":3}'
+chance = 0.2
+
+[[temples.drops]]
+temple = "autumn"
+from = "vault"
+item = "minecraft:enchanted_book"
+components = '"minecraft:stored_enchantments":{"minecraft:soul_speed":3}'
+chance = 0.2
+
+[[temples.drops]]
+temple = "autumn"
+from = "vault"
+item = "minecraft:enchanted_book"
+components = '"minecraft:stored_enchantments":{"minecraft:lunge":3}'
+chance = 0.2
+
+# ------------------------------------------------------------------ Winter: Totems
+[[temples.roster]]
+temple = "winter"
+key = "evoker"
+kind = "minecraft:evoker"
+weight = 3
+
+[[temples.roster]]
+temple = "winter"
+key = "ravager"
+kind = "minecraft:ravager"
+weight = 1
+
+[[temples.roster]]
+temple = "winter"
+key = "creeper"
+kind = "minecraft:creeper"
+weight = 3
+speed = 2
+glow = true
+no_grief = true
+name = "Frostfuse"
+
+# Exactly one Warden at a time; it is not counted in the cap and comes back slowly (15 minutes) after it dies.
+[[temples.roster]]
+temple = "winter"
+key = "warden"
+kind = "minecraft:warden"
+guard = 1
+respawn_seconds = 900
+spread = 4.0
+
+[[temples.drops]]
+temple = "winter"
+from = "evoker"
+item = "minecraft:totem_of_undying"
+# Rare on purpose: 1 in 10 per evoker kill (was 1 in 2).
+chance = 0.1
+
+[[temples.drops]]
+temple = "winter"
+from = "evoker"
+item = "minecraft:emerald"
+min = 1
+max = 3
+chance = 0.6
+
+[[temples.drops]]
+temple = "winter"
+from = "ravager"
+item = "minecraft:emerald"
+min = 2
+max = 5
+
+[[temples.drops]]
+temple = "winter"
+from = "creeper"
+item = "minecraft:gunpowder"
+min = 1
+max = 3
+chance = 0.5
+
+# ---- Keys and vaults -------------------------------------------------------------------------------------------
+# Hostile mobs killed inside a POI drop that POI's key: one roll per kill, rare band first, so a kill gives a Rare
+# Key at rare_chance, a Regular Key at regular_chance, never both. Keys carry a custom_data tag (renaming cannot forge
+# one) and open only the vaults of their own POI when bound_to_poi is true. A matching key is consumed per opening.
+[temples.keys]
+enabled = true
+regular_chance = 0.05
+rare_chance = 0.005
+bound_to_poi = true
+regular_item = "minecraft:trial_key"
+rare_item = "minecraft:ominous_trial_key"
+# Loot rolls of one opening: [min, max].
+regular_rolls = [3, 5]
+rare_rolls = [3, 4]
+hostile = ["minecraft:zombie", "minecraft:husk", "minecraft:drowned", "minecraft:zombie_villager", "minecraft:skeleton", "minecraft:stray", "minecraft:bogged", "minecraft:wither_skeleton", "minecraft:creeper", "minecraft:spider", "minecraft:cave_spider", "minecraft:witch", "minecraft:slime", "minecraft:magma_cube", "minecraft:blaze", "minecraft:ghast", "minecraft:piglin", "minecraft:piglin_brute", "minecraft:zombified_piglin", "minecraft:hoglin", "minecraft:zoglin", "minecraft:evoker", "minecraft:vindicator", "minecraft:pillager", "minecraft:ravager", "minecraft:vex", "minecraft:phantom", "minecraft:silverfish", "minecraft:endermite", "minecraft:guardian", "minecraft:elder_guardian", "minecraft:warden", "minecraft:breeze", "minecraft:rabbit", "minecraft:enderman", "minecraft:shulker", "minecraft:wither"]
+# Fun: sounds, particles and server-wide lines. All of these can be switched off.
+vault_fx = true                      # sound + particles when a vault opens
+vault_sound = "minecraft:block.vault.open_shutter"
+vault_particles = 40                 # 0 = sound only
+announce_rare_open = true            # tell the server when someone opens a Rare Vault
+rare_open_message = "§6[Temples] §e{player} cracked a Rare Vault at {poi}!"
+rare_key_fx = true                   # sound + title for the player a Rare Key drops for
+rare_key_sound = "minecraft:ui.toast.challenge_complete"
+announce_rare_key = true             # tell the server about a Rare Key drop
+
+# What only one POI may give. tools/leaf/gen_poi_datapack.py reads these lists to build the world datapack that
+# removes them from every other source (crafting, villagers, loot tables, fishing, worldgen).
+[temples.exclusive]
+enchants = ["minecraft:lunge", "minecraft:riptide", "minecraft:swift_sneak", "minecraft:soul_speed"]
+# The one POI with an enchanting table (layout key enchant_table) and the exclusive enchants.
+table_poi = "autumn"
+# Items only this POI's vaults give (none: elytra is banned on Leaf v2).
+rare_poi = "winter"
+rare_items = []
+# Netherite only exists at this POI, and only after an admin runs /leaf summer netherite <amount>.
+netherite_poi = "summer"
+netherite_items = ["minecraft:ancient_debris", "minecraft:netherite_scrap", "minecraft:netherite_ingot", "minecraft:netherite_upgrade_smithing_template"]
+# Items nobody can craft.
+blocked_crafts = ["minecraft:enchanting_table"]
+
+# What /leaf summer netherite <amount> puts into the Summer vaults: each opening takes units from the pool.
+[temples.netherite]
+item = "minecraft:netherite_scrap"
+regular_per_open = 1
+rare_per_open = 4
+# One bonus item per bonus_every units given (0 turns it off): the template that gear upgrades need.
+bonus_item = "minecraft:netherite_upgrade_smithing_template"
+bonus_every = 8
+max_per_command = 256
+# Announce /leaf summer netherite <n> and Summer vault netherite finds to the whole server.
+announce = true
+
+# Vault loot: each opening rolls keys.*_rolls weighted picks from the rows of its POI (or "*") and tier.
+
+[[temples.vault_loot]]
+temple = "*"
+tier = "regular"
+item = "minecraft:diamond"
+min = 1
+max = 3
+weight = 10
+
+[[temples.vault_loot]]
+temple = "*"
+tier = "regular"
+item = "minecraft:golden_apple"
+min = 1
+max = 2
+weight = 8
+
+[[temples.vault_loot]]
+temple = "*"
+tier = "regular"
+item = "minecraft:experience_bottle"
+min = 4
+max = 12
+weight = 24
+
+[[temples.vault_loot]]
+temple = "*"
+tier = "regular"
+item = "minecraft:ender_pearl"
+min = 2
+max = 4
+weight = 16
+
+[[temples.vault_loot]]
+temple = "*"
+tier = "regular"
+item = "minecraft:iron_block"
+min = 1
+max = 2
+weight = 10
+
+[[temples.vault_loot]]
+temple = "*"
+tier = "rare"
+item = "minecraft:heart_of_the_sea"
+name = "Revive Token"
+components = '"minecraft:custom_data":{leafsmp_revive:1b}'
+min = 1
+max = 1
+weight = 2
+
+[[temples.vault_loot]]
+temple = "*"
+tier = "regular"
+item = "minecraft:gold_block"
+min = 1
+max = 2
+weight = 8
+
+[[temples.vault_loot]]
+temple = "*"
+tier = "regular"
+item = "minecraft:emerald"
+min = 3
+max = 8
+weight = 16
+
+[[temples.vault_loot]]
+temple = "*"
+tier = "regular"
+item = "minecraft:cooked_beef"
+min = 8
+max = 16
+weight = 12
+
+[[temples.vault_loot]]
+temple = "*"
+tier = "regular"
+item = "minecraft:obsidian"
+min = 4
+max = 8
+weight = 8
+
+[[temples.vault_loot]]
+temple = "*"
+tier = "regular"
+item = "minecraft:enchanted_book"
+components = '"minecraft:stored_enchantments":{"minecraft:sharpness":3}'
+weight = 6
+
+[[temples.vault_loot]]
+temple = "*"
+tier = "regular"
+item = "minecraft:enchanted_book"
+components = '"minecraft:stored_enchantments":{"minecraft:protection":3}'
+weight = 1
+
+[[temples.vault_loot]]
+temple = "*"
+tier = "regular"
+item = "minecraft:enchanted_book"
+components = '"minecraft:stored_enchantments":{"minecraft:unbreaking":3}'
+weight = 5
+
+[[temples.vault_loot]]
+temple = "*"
+tier = "regular"
+item = "minecraft:enchanted_book"
+components = '"minecraft:stored_enchantments":{"minecraft:efficiency":4}'
+weight = 5
+
+[[temples.vault_loot]]
+temple = "spring"
+tier = "regular"
+item = "minecraft:honey_block"
+min = 1
+max = 3
+weight = 10
+
+[[temples.vault_loot]]
+temple = "spring"
+tier = "regular"
+item = "minecraft:iron_ingot"
+min = 4
+max = 10
+weight = 16
+
+[[temples.vault_loot]]
+temple = "summer"
+tier = "regular"
+item = "minecraft:blaze_rod"
+min = 2
+max = 4
+weight = 16
+
+[[temples.vault_loot]]
+temple = "summer"
+tier = "regular"
+item = "minecraft:ghast_tear"
+min = 1
+max = 2
+weight = 10
+
+[[temples.vault_loot]]
+temple = "summer"
+tier = "regular"
+item = "minecraft:glowstone"
+min = 4
+max = 10
+weight = 16
+
+[[temples.vault_loot]]
+temple = "autumn"
+tier = "regular"
+item = "minecraft:enchanted_book"
+components = '"minecraft:stored_enchantments":{"minecraft:lunge":1}'
+weight = 8
+
+[[temples.vault_loot]]
+temple = "autumn"
+tier = "regular"
+item = "minecraft:enchanted_book"
+components = '"minecraft:stored_enchantments":{"minecraft:riptide":1}'
+weight = 6
+
+[[temples.vault_loot]]
+temple = "autumn"
+tier = "regular"
+item = "minecraft:lapis_lazuli"
+min = 6
+max = 16
+weight = 20
+
+[[temples.vault_loot]]
+temple = "winter"
+tier = "regular"
+item = "minecraft:packed_ice"
+min = 8
+max = 16
+weight = 12
+
+[[temples.vault_loot]]
+temple = "winter"
+tier = "regular"
+item = "minecraft:snowball"
+min = 8
+max = 16
+weight = 8
+
+[[temples.vault_loot]]
+temple = "winter"
+tier = "regular"
+item = "minecraft:heart_of_the_sea"
+components = '"minecraft:custom_data":{leaf_charm:"frostwalk"},"minecraft:enchantment_glint_override":1b,"minecraft:lore":[{text:"Right-click to redeem: cheaper teleports and homes for a while.",italic:0b,color:"gray"}]'
+name = "Frostwalk Charm"
+weight = 5
+
+[[temples.vault_loot]]
+temple = "*"
+tier = "rare"
+item = "minecraft:spawner"
+components = '"minecraft:block_entity_data":{id:"minecraft:mob_spawner",SpawnData:{entity:{id:"minecraft:zombie"}}}'
+name = "Zombie Spawner"
+weight = 10
+
+[[temples.vault_loot]]
+temple = "*"
+tier = "rare"
+item = "minecraft:spawner"
+components = '"minecraft:block_entity_data":{id:"minecraft:mob_spawner",SpawnData:{entity:{id:"minecraft:skeleton"}}}'
+name = "Skeleton Spawner"
+weight = 8
+
+[[temples.vault_loot]]
+temple = "*"
+tier = "rare"
+item = "minecraft:spawner"
+components = '"minecraft:block_entity_data":{id:"minecraft:mob_spawner",SpawnData:{entity:{id:"minecraft:spider"}}}'
+name = "Spider Spawner"
+weight = 6
+
+[[temples.vault_loot]]
+temple = "*"
+tier = "rare"
+item = "minecraft:diamond_chestplate"
+components = '"minecraft:enchantments":{"minecraft:protection":4,"minecraft:unbreaking":3}'
+weight = 8
+
+[[temples.vault_loot]]
+temple = "*"
+tier = "rare"
+item = "minecraft:diamond_sword"
+components = '"minecraft:enchantments":{"minecraft:sharpness":5,"minecraft:unbreaking":3}'
+weight = 8
+
+[[temples.vault_loot]]
+temple = "*"
+tier = "rare"
+item = "minecraft:diamond_pickaxe"
+components = '"minecraft:enchantments":{"minecraft:efficiency":5,"minecraft:unbreaking":3}'
+weight = 8
+
+[[temples.vault_loot]]
+temple = "*"
+tier = "rare"
+item = "minecraft:bow"
+components = '"minecraft:enchantments":{"minecraft:power":5,"minecraft:unbreaking":3}'
+weight = 12
+
+[[temples.vault_loot]]
+temple = "*"
+tier = "rare"
+item = "minecraft:totem_of_undying"
+weight = 6
+
+[[temples.vault_loot]]
+temple = "*"
+tier = "rare"
+item = "minecraft:enchanted_golden_apple"
+weight = 5
+
+[[temples.vault_loot]]
+temple = "*"
+tier = "rare"
+item = "minecraft:diamond_block"
+min = 1
+max = 3
+weight = 8
+
+[[temples.vault_loot]]
+temple = "*"
+tier = "rare"
+item = "minecraft:beacon"
+weight = 2
+
+[[temples.vault_loot]]
+temple = "*"
+tier = "rare"
+item = "minecraft:experience_bottle"
+min = 16
+max = 32
+weight = 20
+
+[[temples.vault_loot]]
+temple = "summer"
+tier = "rare"
+item = "minecraft:spawner"
+components = '"minecraft:block_entity_data":{id:"minecraft:mob_spawner",SpawnData:{entity:{id:"minecraft:blaze"}}}'
+name = "Blaze Spawner"
+weight = 8
+
+[[temples.vault_loot]]
+temple = "autumn"
+tier = "rare"
+item = "minecraft:enchanted_book"
+components = '"minecraft:stored_enchantments":{"minecraft:lunge":3}'
+weight = 12
+
+[[temples.vault_loot]]
+temple = "autumn"
+tier = "rare"
+item = "minecraft:enchanted_book"
+components = '"minecraft:stored_enchantments":{"minecraft:riptide":3}'
+weight = 12
+
+[[temples.vault_loot]]
+temple = "autumn"
+tier = "rare"
+item = "minecraft:enchanted_book"
+components = '"minecraft:stored_enchantments":{"minecraft:swift_sneak":3}'
+weight = 8
+
+[[temples.vault_loot]]
+temple = "autumn"
+tier = "rare"
+item = "minecraft:enchanted_book"
+components = '"minecraft:stored_enchantments":{"minecraft:soul_speed":3}'
+weight = 8
+
+[[temples.vault_loot]]
+temple = "winter"
+tier = "rare"
+item = "minecraft:spawner"
+components = '"minecraft:block_entity_data":{id:"minecraft:mob_spawner",SpawnData:{entity:{id:"minecraft:stray"}}}'
+name = "Stray Spawner"
+weight = 6
+
+[[temples.vault_loot]]
+temple = "winter"
+tier = "rare"
+item = "minecraft:heart_of_the_sea"
+components = '"minecraft:custom_data":{leaf_charm:"frostwalk"},"minecraft:enchantment_glint_override":1b,"minecraft:lore":[{text:"Right-click to redeem: cheaper teleports and homes for a while.",italic:0b,color:"gray"}]'
+name = "Frostwalk Charm"
+weight = 8
+
+[[temples.vault_loot]]
+temple = "*"
+tier = "rare"
+item = "minecraft:diamond"
+min = 2
+max = 5
+weight = 14
+
+[[temples.vault_loot]]
+temple = "*"
+tier = "rare"
+item = "minecraft:gold_block"
+min = 2
+max = 4
+weight = 10
+
+[[temples.vault_loot]]
+temple = "*"
+tier = "rare"
+item = "minecraft:emerald_block"
+min = 1
+max = 3
+weight = 8
+
+[[temples.vault_loot]]
+temple = "*"
+tier = "rare"
+item = "minecraft:ender_pearl"
+min = 4
+max = 8
+weight = 10
+
+[[temples.vault_loot]]
+temple = "*"
+tier = "rare"
+item = "minecraft:golden_apple"
+min = 2
+max = 4
+weight = 12
+
+[[temples.vault_loot]]
+temple = "*"
+tier = "rare"
+item = "minecraft:iron_block"
+min = 3
+max = 6
+weight = 8
+
+[[temples.vault_loot]]
+temple = "*"
+tier = "rare"
+item = "minecraft:obsidian"
+min = 6
+max = 12
+weight = 7
+
+[[temples.vault_loot]]
+temple = "autumn"
+tier = "rare"
+item = "minecraft:experience_bottle"
+min = 16
+max = 32
+weight = 15
+
+[[temples.vault_loot]]
+temple = "autumn"
+tier = "rare"
+item = "minecraft:emerald"
+min = 6
+max = 16
+weight = 15
+
+[[temples.vault_loot]]
+temple = "autumn"
+tier = "rare"
+item = "minecraft:diamond"
+min = 2
+max = 4
+weight = 10
+
+[[temples.vault_loot]]
+temple = "summer"
+tier = "rare"
+item = "minecraft:blaze_rod"
+min = 4
+max = 8
+weight = 8
+
+[[temples.vault_loot]]
+temple = "winter"
+tier = "rare"
+item = "minecraft:blue_ice"
+min = 8
+max = 16
+weight = 10
+
+[[temples.vault_loot]]
+temple = "winter"
+tier = "rare"
+item = "minecraft:emerald"
+min = 6
+max = 12
+weight = 10
+
+[[temples.vault_loot]]
+temple = "winter"
+tier = "rare"
+item = "minecraft:experience_bottle"
+min = 16
+max = 32
+weight = 8
+
+[[temples.vault_loot]]
+temple = "*"
+tier = "regular"
+item = "minecraft:iron_ingot"
+min = 6
+max = 14
+weight = 10
+
+[[temples.vault_loot]]
+temple = "*"
+tier = "regular"
+item = "minecraft:gold_ingot"
+min = 4
+max = 10
+weight = 8
+
+[[temples.vault_loot]]
+temple = "*"
+tier = "regular"
+item = "minecraft:lapis_lazuli"
+min = 8
+max = 20
+weight = 10
+
+[[temples.vault_loot]]
+temple = "*"
+tier = "regular"
+item = "minecraft:amethyst_shard"
+min = 4
+max = 12
+weight = 8
+
+# ------------------------------------------------------------------ Autumn Lodge: always-on waves and hidden chests
+# A POI whose layout has `spawn_points` and that has `[[temples.wave]]` rows runs the wave director instead of the
+# plain spawner: wave 1 starts when a player is inside, each cleared wave is followed by a bigger one, and after the
+# last one the POI rests, then starts over. Everyone leaving removes the mobs and resets to wave 1. While the Fall
+# gem altar is active the waves are overcharged. Copy the blocks below for another season (new roster keys, new waves).
+[temples.director]
+# Rest after the last wave is cleared (a random time in this range), then back to wave 1.
+break_min_seconds = 30
+break_max_seconds = 60
+# Pause between a cleared wave and the next.
+wave_gap_seconds = 4
+# With nobody inside this long the wave mobs go and the POI is back to wave 1.
+empty_reset_seconds = 10
+# Wave mobs alive at once, at most (the rest of the wave waits), and mobs spawned per attempt.
+max_alive = 30
+burst = 4
+# Every player beyond the first adds this percent of each wave's mobs.
+extra_player_percent = 50
+# A wave not cleared after this long has its stragglers removed and counts as cleared.
+wave_timeout_seconds = 360
+# Spawn points nearer than min_distance, or further than max_distance, from every player inside are skipped.
+min_distance = 9.0
+max_distance = 48.0
+# Wave size in percent while the POI's gem altar is active.
+overcharge_percent = 150
+# Hunting. Wave mobs spawn with this follow_range (how far they notice players; vanilla zombies use 35) and every
+# retarget_seconds each one picks the nearest player inside the POI. A mob that got less than stuck_move blocks closer
+# since its last look and is farther than hunt_near from that player is nudged nudge_blocks closer (onto free floor inside the
+# region); if it is farther than warp_distance, or cannot be nudged, it is put at a valid spawn point near the players.
+# Ranged kinds (and witches) are left alone once they are within ranged_range. Nothing ever leaves the region.
+hunt = true
+follow_range = 48.0
+retarget_seconds = 3
+stuck_move = 1.0
+hunt_near = 6.0
+nudge_blocks = 8.0
+warp_distance = 40.0
+ranged_kinds = ["minecraft:skeleton", "minecraft:stray", "minecraft:bogged", "minecraft:witch", "minecraft:pillager", "minecraft:evoker", "minecraft:blaze", "minecraft:ghast", "minecraft:breeze"]
+ranged_range = 14.0
+# Flyers have no floor to be nudged onto: they are moved through the air at their own height.
+flying_kinds = ["minecraft:vex", "minecraft:blaze", "minecraft:ghast", "minecraft:phantom", "minecraft:breeze"]
+# Every glow_every_seconds all living wave mobs glow for glow_seconds, so stragglers can be found. 0 = never.
+glow_every_seconds = 30
+glow_seconds = 5
+
+[[temples.roster]]
+temple = "autumn"
+key = "scarecrow"
+kind = "minecraft:zombie"
+weight = 0
+health = 26.0
+name = "Scarecrow"
+head = "minecraft:carved_pumpkin"
+mainhand = "minecraft:iron_hoe"
+
+[[temples.roster]]
+temple = "autumn"
+key = "orb_weaver"
+kind = "minecraft:spider"
+weight = 0
+health = 22.0
+speed = 1
+name = "Orb Weaver"
+
+[[temples.roster]]
+temple = "autumn"
+key = "harvest_hag"
+kind = "minecraft:witch"
+weight = 0
+health = 30.0
+name = "Harvest Hag"
+
+[[temples.roster]]
+temple = "autumn"
+key = "bone_harvester"
+kind = "minecraft:skeleton"
+weight = 0
+health = 24.0
+name = "Bone Harvester"
+mainhand = "minecraft:bow"
+fire_resistant = true
+
+[[temples.roster]]
+temple = "autumn"
+key = "reaper"
+kind = "minecraft:vindicator"
+weight = 0
+health = 38.0
+name = "Harvest Reaper"
+mainhand = "minecraft:iron_axe"
+
+[[temples.roster]]
+temple = "autumn"
+key = "harvest_king"
+kind = "minecraft:vindicator"
+weight = 0
+health = 140.0
+damage = 11.0
+scale = 1.4
+glow = true
+speed = 1
+name = "The Harvest King"
+mainhand = "minecraft:diamond_axe"
+head = "minecraft:carved_pumpkin"
+xp_percent = 60
+
+[[temples.wave]]
+temple = "autumn"
+number = 1
+title = "Scarecrows in the Mist"
+mobs = [{ key = "scarecrow", count = 5 }, { key = "killer_rabbit", count = 2 }]
+
+[[temples.wave]]
+temple = "autumn"
+number = 2
+title = "The Rabbits Run"
+mobs = [{ key = "scarecrow", count = 5 }, { key = "killer_rabbit", count = 4 }, { key = "orb_weaver", count = 2 }]
+
+[[temples.wave]]
+temple = "autumn"
+number = 3
+title = "Webs in the Rafters"
+mobs = [{ key = "scarecrow", count = 5 }, { key = "orb_weaver", count = 4 }, { key = "bone_harvester", count = 3 }, { key = "vex", count = 3 }]
+
+[[temples.wave]]
+temple = "autumn"
+number = 4
+title = "The Hags' Coven"
+mobs = [{ key = "bone_harvester", count = 4 }, { key = "harvest_hag", count = 2 }, { key = "scarecrow", count = 5 }, { key = "vex", count = 3 }, { key = "killer_rabbit", count = 2 }]
+
+[[temples.wave]]
+temple = "autumn"
+number = 5
+title = "Harvest Reapers"
+mobs = [{ key = "reaper", count = 4 }, { key = "bone_harvester", count = 4 }, { key = "harvest_hag", count = 2 }, { key = "orb_weaver", count = 3 }, { key = "vex", count = 4 }, { key = "scarecrow", count = 3 }]
+
+[[temples.wave]]
+temple = "autumn"
+number = 6
+title = "The Harvest King"
+mobs = [{ key = "harvest_king", count = 1, unique = true }, { key = "reaper", count = 4 }, { key = "bone_harvester", count = 4 }, { key = "scarecrow", count = 5 }, { key = "harvest_hag", count = 2 }, { key = "vex", count = 3 }]
+
+# What the new mobs drop on top of the speed books (those drop from every Autumn mob at a low chance).
+[[temples.drops]]
+temple = "autumn"
+from = "scarecrow"
+item = "minecraft:wheat"
+min = 1
+max = 3
+chance = 0.5
+
+[[temples.drops]]
+temple = "autumn"
+from = "orb_weaver"
+item = "minecraft:string"
+min = 1
+max = 2
+chance = 0.6
+
+[[temples.drops]]
+temple = "autumn"
+from = "bone_harvester"
+item = "minecraft:bone"
+min = 1
+max = 2
+chance = 0.6
+
+[[temples.drops]]
+temple = "autumn"
+from = "harvest_hag"
+item = "minecraft:redstone"
+min = 1
+max = 3
+chance = 0.5
+
+[[temples.drops]]
+temple = "autumn"
+from = "reaper"
+item = "minecraft:iron_nugget"
+min = 2
+max = 5
+chance = 0.7
+
+[[temples.drops]]
+temple = "autumn"
+from = "harvest_king"
+item = "minecraft:golden_apple"
+min = 1
+max = 1
+chance = 0.5
+
+[[temples.drops]]
+temple = "autumn"
+from = "harvest_king"
+item = "minecraft:emerald"
+min = 3
+max = 6
+chance = 1.0
+
+[[temples.drops]]
+temple = "autumn"
+from = "harvest_king"
+item = "minecraft:experience_bottle"
+min = 4
+max = 8
+chance = 1.0
+
+# Hidden loot chests: every chest of the POI refills at once every restock_minutes (a refill replaces what was
+# there; nothing stacks). The three tiers roll [min, max] items from [[temples.chest_loot]].
+[temples.chests]
+restock_minutes = 25
+# Said to players inside the POI, and broadcast to the whole server ({poi} is the POI's name).
+restock_message = "{poi} has restocked!"
+restock_broadcast = "{poi} has restocked its hidden chests!"
+common_rolls = [2, 3]
+uncommon_rolls = [2, 4]
+rare_rolls = [3, 4]
+# Floating labels above the chests: green "Loot me!" while a chest can be looted (chests are looted once per restock
+# for everyone), grey "Empty" for empty_seconds after it was looted, then the yellow countdown to the restock.
+labels = true
+empty_seconds = 4
+label_ready = "§aLoot me!"
+label_empty = "§7Empty"
+label_refill = "§eRefills in {time}"
+label_height = 1.1
+# Put the labels up again this often while someone is inside (6x as long otherwise), so a killed one comes back.
+label_refresh_seconds = 10
+
+# Chest loot. common: food and small change. uncommon: metals, XP, the odd pearl or diamond. rare: diamonds, golden
+# apples, pearls and, rarely, a level 1 speed book (the level 3 books only come from mobs and the vaults).
+
+[[temples.chest_loot]]
+temple = "autumn"
+tier = "common"
+item = "minecraft:golden_carrot"
+min = 3
+max = 6
+weight = 10
+
+[[temples.chest_loot]]
+temple = "autumn"
+tier = "common"
+item = "minecraft:apple"
+min = 2
+max = 5
+weight = 10
+
+[[temples.chest_loot]]
+temple = "autumn"
+tier = "common"
+item = "minecraft:bread"
+min = 4
+max = 8
+weight = 10
+
+[[temples.chest_loot]]
+temple = "autumn"
+tier = "common"
+item = "minecraft:pumpkin_pie"
+min = 2
+max = 4
+weight = 8
+
+[[temples.chest_loot]]
+temple = "autumn"
+tier = "common"
+item = "minecraft:baked_potato"
+min = 4
+max = 8
+weight = 8
+
+[[temples.chest_loot]]
+temple = "autumn"
+tier = "common"
+item = "minecraft:emerald"
+min = 1
+max = 2
+weight = 6
+
+[[temples.chest_loot]]
+temple = "autumn"
+tier = "common"
+item = "minecraft:arrow"
+min = 8
+max = 16
+weight = 6
+
+[[temples.chest_loot]]
+temple = "autumn"
+tier = "common"
+item = "minecraft:experience_bottle"
+min = 1
+max = 2
+weight = 4
+
+[[temples.chest_loot]]
+temple = "autumn"
+tier = "uncommon"
+item = "minecraft:iron_ingot"
+min = 3
+max = 7
+weight = 10
+
+[[temples.chest_loot]]
+temple = "autumn"
+tier = "uncommon"
+item = "minecraft:gold_ingot"
+min = 2
+max = 5
+weight = 8
+
+[[temples.chest_loot]]
+temple = "autumn"
+tier = "uncommon"
+item = "minecraft:lapis_lazuli"
+min = 4
+max = 10
+weight = 8
+
+[[temples.chest_loot]]
+temple = "autumn"
+tier = "uncommon"
+item = "minecraft:experience_bottle"
+min = 3
+max = 6
+weight = 8
+
+[[temples.chest_loot]]
+temple = "autumn"
+tier = "uncommon"
+item = "minecraft:emerald"
+min = 2
+max = 4
+weight = 8
+
+[[temples.chest_loot]]
+temple = "autumn"
+tier = "uncommon"
+item = "minecraft:golden_carrot"
+min = 6
+max = 12
+weight = 6
+
+[[temples.chest_loot]]
+temple = "autumn"
+tier = "uncommon"
+item = "minecraft:cooked_beef"
+min = 4
+max = 8
+weight = 6
+
+[[temples.chest_loot]]
+temple = "autumn"
+tier = "uncommon"
+item = "minecraft:arrow"
+min = 16
+max = 32
+weight = 5
+
+[[temples.chest_loot]]
+temple = "autumn"
+tier = "uncommon"
+item = "minecraft:ender_pearl"
+weight = 3
+
+[[temples.chest_loot]]
+temple = "autumn"
+tier = "uncommon"
+item = "minecraft:diamond"
+weight = 2
+
+[[temples.chest_loot]]
+temple = "autumn"
+tier = "rare"
+item = "minecraft:diamond"
+min = 1
+max = 2
+weight = 10
+
+[[temples.chest_loot]]
+temple = "autumn"
+tier = "rare"
+item = "minecraft:golden_apple"
+weight = 8
+
+[[temples.chest_loot]]
+temple = "autumn"
+tier = "rare"
+item = "minecraft:ender_pearl"
+min = 1
+max = 2
+weight = 8
+
+[[temples.chest_loot]]
+temple = "autumn"
+tier = "rare"
+item = "minecraft:emerald"
+min = 4
+max = 8
+weight = 8
+
+[[temples.chest_loot]]
+temple = "autumn"
+tier = "rare"
+item = "minecraft:experience_bottle"
+min = 6
+max = 12
+weight = 8
+
+[[temples.chest_loot]]
+temple = "autumn"
+tier = "rare"
+item = "minecraft:iron_block"
+weight = 6
+
+[[temples.chest_loot]]
+temple = "autumn"
+tier = "rare"
+item = "minecraft:enchanted_book"
+components = '"minecraft:stored_enchantments":{"minecraft:swift_sneak":1}'
+weight = 1
+
+[[temples.chest_loot]]
+temple = "autumn"
+tier = "rare"
+item = "minecraft:enchanted_book"
+components = '"minecraft:stored_enchantments":{"minecraft:soul_speed":1}'
+weight = 1
+
+[[temples.chest_loot]]
+temple = "autumn"
+tier = "rare"
+item = "minecraft:enchanted_book"
+components = '"minecraft:stored_enchantments":{"minecraft:lunge":1}'
+weight = 1
+
+# ------------------------------------------------------------------ Spring, Winter, Summer: the same loop
+# Same [temples.director] and [temples.chests] settings as Autumn. Each POI has its own roster keys (weight 0: only the
+# waves spawn them), waves, drops and hidden-chest loot; the vault loot is in [[temples.vault_loot]] above.
+
+[[temples.roster]]
+temple = "spring"
+key = "manor_guard"
+kind = "minecraft:vindicator"
+weight = 0
+health = 34.0
+name = "Manor Guard"
+mainhand = "minecraft:iron_axe"
+
+[[temples.roster]]
+temple = "spring"
+key = "thornling"
+kind = "minecraft:cave_spider"
+weight = 0
+health = 14.0
+speed = 1
+name = "Thornling"
+
+[[temples.roster]]
+temple = "spring"
+key = "blossom_archer"
+kind = "minecraft:skeleton"
+weight = 0
+health = 24.0
+name = "Blossom Archer"
+mainhand = "minecraft:bow"
+head = "minecraft:cherry_leaves"
+fire_resistant = true
+
+[[temples.roster]]
+temple = "spring"
+key = "bloom_witch"
+kind = "minecraft:witch"
+weight = 0
+health = 30.0
+name = "Bloom Witch"
+
+[[temples.roster]]
+temple = "spring"
+key = "petal_wisp"
+kind = "minecraft:vex"
+weight = 0
+health = 14.0
+speed = 1
+name = "Petal Wisp"
+
+[[temples.roster]]
+temple = "spring"
+key = "steward"
+kind = "minecraft:pillager"
+weight = 0
+health = 40.0
+name = "Manor Steward"
+mainhand = "minecraft:crossbow"
+
+[[temples.roster]]
+temple = "spring"
+key = "lord_of_bloom"
+kind = "minecraft:vindicator"
+weight = 0
+health = 150.0
+damage = 11.0
+scale = 1.4
+glow = true
+speed = 1
+name = "The Lord of Bloom"
+mainhand = "minecraft:diamond_axe"
+head = "minecraft:flowering_azalea"
+xp_percent = 60
+
+[[temples.wave]]
+temple = "spring"
+number = 1
+title = "Weeds in the Garden"
+mobs = [{ key = "iron_zombie", count = 5 }, { key = "thornling", count = 3 }]
+
+[[temples.wave]]
+temple = "spring"
+number = 2
+title = "The Manor Wakes"
+mobs = [{ key = "iron_zombie", count = 5 }, { key = "manor_guard", count = 2 }, { key = "thornling", count = 4 }]
+
+[[temples.wave]]
+temple = "spring"
+number = 3
+title = "Arrows From the Balcony"
+mobs = [{ key = "iron_zombie", count = 4 }, { key = "blossom_archer", count = 4 }, { key = "manor_guard", count = 3 }, { key = "petal_wisp", count = 2 }]
+
+[[temples.wave]]
+temple = "spring"
+number = 4
+title = "The Pollen Coven"
+mobs = [{ key = "bloom_witch", count = 3 }, { key = "blossom_archer", count = 4 }, { key = "iron_zombie", count = 5 }, { key = "petal_wisp", count = 3 }, { key = "thornling", count = 3 }]
+
+[[temples.wave]]
+temple = "spring"
+number = 5
+title = "The Steward's Guard"
+mobs = [{ key = "steward", count = 3 }, { key = "manor_guard", count = 4 }, { key = "blossom_archer", count = 4 }, { key = "bloom_witch", count = 2 }, { key = "petal_wisp", count = 4 }]
+
+[[temples.wave]]
+temple = "spring"
+number = 6
+title = "The Lord of Bloom"
+mobs = [{ key = "lord_of_bloom", count = 1, unique = true }, { key = "manor_guard", count = 4 }, { key = "steward", count = 3 }, { key = "blossom_archer", count = 4 }, { key = "iron_zombie", count = 4 }, { key = "bloom_witch", count = 2 }]
+
+[[temples.drops]]
+temple = "spring"
+from = "iron_zombie"
+item = "minecraft:iron_nugget"
+min = 1
+max = 3
+chance = 0.5
+
+[[temples.drops]]
+temple = "spring"
+from = "thornling"
+item = "minecraft:string"
+min = 1
+max = 2
+chance = 0.6
+
+[[temples.drops]]
+temple = "spring"
+from = "blossom_archer"
+item = "minecraft:arrow"
+min = 2
+max = 5
+chance = 0.6
+
+[[temples.drops]]
+temple = "spring"
+from = "bloom_witch"
+item = "minecraft:glowstone_dust"
+min = 1
+max = 3
+chance = 0.5
+
+[[temples.drops]]
+temple = "spring"
+from = "manor_guard"
+item = "minecraft:iron_ingot"
+min = 1
+max = 2
+chance = 0.5
+
+[[temples.drops]]
+temple = "spring"
+from = "steward"
+item = "minecraft:emerald"
+min = 1
+max = 2
+chance = 0.6
+
+[[temples.drops]]
+temple = "spring"
+from = "lord_of_bloom"
+item = "minecraft:golden_apple"
+min = 1
+max = 1
+chance = 0.5
+
+[[temples.drops]]
+temple = "spring"
+from = "lord_of_bloom"
+item = "minecraft:emerald"
+min = 3
+max = 6
+chance = 1.0
+
+[[temples.drops]]
+temple = "spring"
+from = "lord_of_bloom"
+item = "minecraft:experience_bottle"
+min = 4
+max = 8
+chance = 1.0
+
+[[temples.chest_loot]]
+temple = "spring"
+tier = "common"
+item = "minecraft:bread"
+min = 4
+max = 8
+weight = 10
+
+[[temples.chest_loot]]
+temple = "spring"
+tier = "common"
+item = "minecraft:apple"
+min = 2
+max = 5
+weight = 10
+
+[[temples.chest_loot]]
+temple = "spring"
+tier = "common"
+item = "minecraft:golden_carrot"
+min = 3
+max = 6
+weight = 8
+
+[[temples.chest_loot]]
+temple = "spring"
+tier = "common"
+item = "minecraft:cake"
+min = 1
+max = 1
+weight = 4
+
+[[temples.chest_loot]]
+temple = "spring"
+tier = "common"
+item = "minecraft:sweet_berries"
+min = 6
+max = 12
+weight = 8
+
+[[temples.chest_loot]]
+temple = "spring"
+tier = "common"
+item = "minecraft:honey_bottle"
+min = 1
+max = 2
+weight = 6
+
+[[temples.chest_loot]]
+temple = "spring"
+tier = "common"
+item = "minecraft:emerald"
+min = 1
+max = 2
+weight = 6
+
+[[temples.chest_loot]]
+temple = "spring"
+tier = "common"
+item = "minecraft:arrow"
+min = 8
+max = 16
+weight = 6
+
+[[temples.chest_loot]]
+temple = "spring"
+tier = "common"
+item = "minecraft:experience_bottle"
+min = 1
+max = 2
+weight = 4
+
+[[temples.chest_loot]]
+temple = "spring"
+tier = "uncommon"
+item = "minecraft:iron_ingot"
+min = 3
+max = 7
+weight = 10
+
+[[temples.chest_loot]]
+temple = "spring"
+tier = "uncommon"
+item = "minecraft:gold_ingot"
+min = 2
+max = 5
+weight = 8
+
+[[temples.chest_loot]]
+temple = "spring"
+tier = "uncommon"
+item = "minecraft:lapis_lazuli"
+min = 4
+max = 10
+weight = 8
+
+[[temples.chest_loot]]
+temple = "spring"
+tier = "uncommon"
+item = "minecraft:experience_bottle"
+min = 3
+max = 6
+weight = 8
+
+[[temples.chest_loot]]
+temple = "spring"
+tier = "uncommon"
+item = "minecraft:emerald"
+min = 2
+max = 4
+weight = 8
+
+[[temples.chest_loot]]
+temple = "spring"
+tier = "uncommon"
+item = "minecraft:cooked_beef"
+min = 4
+max = 8
+weight = 6
+
+[[temples.chest_loot]]
+temple = "spring"
+tier = "uncommon"
+item = "minecraft:arrow"
+min = 16
+max = 32
+weight = 5
+
+[[temples.chest_loot]]
+temple = "spring"
+tier = "uncommon"
+item = "minecraft:golden_carrot"
+min = 6
+max = 12
+weight = 6
+
+[[temples.chest_loot]]
+temple = "spring"
+tier = "uncommon"
+item = "minecraft:ender_pearl"
+weight = 3
+
+[[temples.chest_loot]]
+temple = "spring"
+tier = "uncommon"
+item = "minecraft:diamond"
+weight = 2
+
+[[temples.chest_loot]]
+temple = "spring"
+tier = "rare"
+item = "minecraft:diamond"
+min = 1
+max = 2
+weight = 10
+
+[[temples.chest_loot]]
+temple = "spring"
+tier = "rare"
+item = "minecraft:golden_apple"
+weight = 8
+
+[[temples.chest_loot]]
+temple = "spring"
+tier = "rare"
+item = "minecraft:ender_pearl"
+min = 1
+max = 2
+weight = 8
+
+[[temples.chest_loot]]
+temple = "spring"
+tier = "rare"
+item = "minecraft:emerald"
+min = 4
+max = 8
+weight = 8
+
+[[temples.chest_loot]]
+temple = "spring"
+tier = "rare"
+item = "minecraft:experience_bottle"
+min = 6
+max = 12
+weight = 8
+
+[[temples.chest_loot]]
+temple = "spring"
+tier = "rare"
+item = "minecraft:iron_block"
+weight = 6
+
+[[temples.chest_loot]]
+temple = "spring"
+tier = "rare"
+item = "minecraft:amethyst_shard"
+min = 4
+max = 8
+weight = 4
+
+[[temples.roster]]
+temple = "winter"
+key = "frozen_thrall"
+kind = "minecraft:zombie"
+weight = 0
+health = 28.0
+name = "Frozen Thrall"
+head = "minecraft:iron_helmet"
+mainhand = "minecraft:iron_sword"
+
+[[temples.roster]]
+temple = "winter"
+key = "rime_archer"
+kind = "minecraft:stray"
+weight = 0
+health = 26.0
+name = "Rime Archer"
+mainhand = "minecraft:bow"
+
+[[temples.roster]]
+temple = "winter"
+key = "frost_wisp"
+kind = "minecraft:vex"
+weight = 0
+health = 14.0
+speed = 1
+name = "Frost Wisp"
+
+[[temples.roster]]
+temple = "winter"
+key = "ice_warlock"
+kind = "minecraft:evoker"
+weight = 0
+health = 40.0
+name = "Ice Warlock"
+
+[[temples.roster]]
+temple = "winter"
+key = "avalanche"
+kind = "minecraft:ravager"
+weight = 0
+health = 90.0
+name = "Avalanche"
+scale = 1.0
+
+[[temples.roster]]
+temple = "winter"
+key = "snow_wolf"
+kind = "minecraft:spider"
+weight = 0
+health = 22.0
+speed = 1
+name = "Snow Stalker"
+
+[[temples.roster]]
+temple = "winter"
+key = "rime_king"
+kind = "minecraft:vindicator"
+weight = 0
+health = 160.0
+damage = 12.0
+scale = 1.4
+glow = true
+speed = 1
+name = "The Rime King"
+mainhand = "minecraft:diamond_axe"
+head = "minecraft:diamond_helmet"
+xp_percent = 60
+
+[[temples.wave]]
+temple = "winter"
+number = 1
+title = "The Thaw Fails"
+mobs = [{ key = "frozen_thrall", count = 5 }, { key = "snow_wolf", count = 3 }]
+
+[[temples.wave]]
+temple = "winter"
+number = 2
+title = "Cold Arrows"
+mobs = [{ key = "frozen_thrall", count = 5 }, { key = "rime_archer", count = 4 }, { key = "snow_wolf", count = 2 }]
+
+[[temples.wave]]
+temple = "winter"
+number = 3
+title = "Frostfuse"
+mobs = [{ key = "frozen_thrall", count = 4 }, { key = "rime_archer", count = 3 }, { key = "creeper", count = 4 }, { key = "frost_wisp", count = 3 }]
+
+[[temples.wave]]
+temple = "winter"
+number = 4
+title = "The Ice Warlocks"
+mobs = [{ key = "ice_warlock", count = 2 }, { key = "rime_archer", count = 4 }, { key = "frozen_thrall", count = 5 }, { key = "frost_wisp", count = 3 }, { key = "creeper", count = 3 }]
+
+[[temples.wave]]
+temple = "winter"
+number = 5
+title = "Avalanche"
+mobs = [{ key = "avalanche", count = 1, unique = true }, { key = "ice_warlock", count = 2 }, { key = "rime_archer", count = 4 }, { key = "frozen_thrall", count = 5 }, { key = "frost_wisp", count = 4 }]
+
+[[temples.wave]]
+temple = "winter"
+number = 6
+title = "The Rime King"
+mobs = [{ key = "rime_king", count = 1, unique = true }, { key = "avalanche", count = 1, unique = true }, { key = "ice_warlock", count = 2 }, { key = "rime_archer", count = 4 }, { key = "frozen_thrall", count = 5 }, { key = "creeper", count = 3 }]
+
+[[temples.drops]]
+temple = "winter"
+from = "frozen_thrall"
+item = "minecraft:iron_nugget"
+min = 1
+max = 3
+chance = 0.5
+
+[[temples.drops]]
+temple = "winter"
+from = "rime_archer"
+item = "minecraft:arrow"
+min = 2
+max = 5
+chance = 0.6
+
+[[temples.drops]]
+temple = "winter"
+from = "snow_wolf"
+item = "minecraft:string"
+min = 1
+max = 2
+chance = 0.6
+
+[[temples.drops]]
+temple = "winter"
+from = "ice_warlock"
+item = "minecraft:emerald"
+min = 1
+max = 2
+chance = 0.7
+
+[[temples.drops]]
+temple = "winter"
+from = "avalanche"
+item = "minecraft:leather"
+min = 2
+max = 4
+chance = 0.8
+
+[[temples.drops]]
+temple = "winter"
+from = "creeper"
+item = "minecraft:gunpowder"
+min = 1
+max = 2
+chance = 0.5
+
+[[temples.drops]]
+temple = "winter"
+from = "rime_king"
+item = "minecraft:golden_apple"
+min = 1
+max = 1
+chance = 0.5
+
+[[temples.drops]]
+temple = "winter"
+from = "rime_king"
+item = "minecraft:emerald"
+min = 3
+max = 6
+chance = 1.0
+
+[[temples.drops]]
+temple = "winter"
+from = "rime_king"
+item = "minecraft:experience_bottle"
+min = 4
+max = 8
+chance = 1.0
+
+[[temples.chest_loot]]
+temple = "winter"
+tier = "common"
+item = "minecraft:cooked_salmon"
+min = 3
+max = 6
+weight = 10
+
+[[temples.chest_loot]]
+temple = "winter"
+tier = "common"
+item = "minecraft:bread"
+min = 4
+max = 8
+weight = 10
+
+[[temples.chest_loot]]
+temple = "winter"
+tier = "common"
+item = "minecraft:baked_potato"
+min = 4
+max = 8
+weight = 8
+
+[[temples.chest_loot]]
+temple = "winter"
+tier = "common"
+item = "minecraft:cooked_mutton"
+min = 3
+max = 6
+weight = 8
+
+[[temples.chest_loot]]
+temple = "winter"
+tier = "common"
+item = "minecraft:snowball"
+min = 8
+max = 16
+weight = 6
+
+[[temples.chest_loot]]
+temple = "winter"
+tier = "common"
+item = "minecraft:emerald"
+min = 1
+max = 2
+weight = 6
+
+[[temples.chest_loot]]
+temple = "winter"
+tier = "common"
+item = "minecraft:arrow"
+min = 8
+max = 16
+weight = 6
+
+[[temples.chest_loot]]
+temple = "winter"
+tier = "common"
+item = "minecraft:experience_bottle"
+min = 1
+max = 2
+weight = 4
+
+[[temples.chest_loot]]
+temple = "winter"
+tier = "common"
+item = "minecraft:coal"
+min = 4
+max = 10
+weight = 6
+
+[[temples.chest_loot]]
+temple = "winter"
+tier = "uncommon"
+item = "minecraft:iron_ingot"
+min = 3
+max = 7
+weight = 10
+
+[[temples.chest_loot]]
+temple = "winter"
+tier = "uncommon"
+item = "minecraft:gold_ingot"
+min = 2
+max = 5
+weight = 8
+
+[[temples.chest_loot]]
+temple = "winter"
+tier = "uncommon"
+item = "minecraft:lapis_lazuli"
+min = 4
+max = 10
+weight = 8
+
+[[temples.chest_loot]]
+temple = "winter"
+tier = "uncommon"
+item = "minecraft:experience_bottle"
+min = 3
+max = 6
+weight = 8
+
+[[temples.chest_loot]]
+temple = "winter"
+tier = "uncommon"
+item = "minecraft:emerald"
+min = 2
+max = 4
+weight = 8
+
+[[temples.chest_loot]]
+temple = "winter"
+tier = "uncommon"
+item = "minecraft:cooked_beef"
+min = 4
+max = 8
+weight = 6
+
+[[temples.chest_loot]]
+temple = "winter"
+tier = "uncommon"
+item = "minecraft:arrow"
+min = 16
+max = 32
+weight = 5
+
+[[temples.chest_loot]]
+temple = "winter"
+tier = "uncommon"
+item = "minecraft:packed_ice"
+min = 4
+max = 8
+weight = 5
+
+[[temples.chest_loot]]
+temple = "winter"
+tier = "uncommon"
+item = "minecraft:ender_pearl"
+weight = 3
+
+[[temples.chest_loot]]
+temple = "winter"
+tier = "uncommon"
+item = "minecraft:diamond"
+weight = 2
+
+[[temples.chest_loot]]
+temple = "winter"
+tier = "rare"
+item = "minecraft:diamond"
+min = 1
+max = 2
+weight = 10
+
+[[temples.chest_loot]]
+temple = "winter"
+tier = "rare"
+item = "minecraft:golden_apple"
+weight = 8
+
+[[temples.chest_loot]]
+temple = "winter"
+tier = "rare"
+item = "minecraft:ender_pearl"
+min = 1
+max = 2
+weight = 8
+
+[[temples.chest_loot]]
+temple = "winter"
+tier = "rare"
+item = "minecraft:emerald"
+min = 4
+max = 8
+weight = 8
+
+[[temples.chest_loot]]
+temple = "winter"
+tier = "rare"
+item = "minecraft:experience_bottle"
+min = 6
+max = 12
+weight = 8
+
+[[temples.chest_loot]]
+temple = "winter"
+tier = "rare"
+item = "minecraft:iron_block"
+weight = 6
+
+[[temples.chest_loot]]
+temple = "winter"
+tier = "rare"
+item = "minecraft:blue_ice"
+min = 4
+max = 8
+weight = 4
+
+[[temples.roster]]
+temple = "summer"
+key = "cinder_skeleton"
+kind = "minecraft:wither_skeleton"
+weight = 0
+health = 34.0
+name = "Cinder Skeleton"
+mainhand = "minecraft:stone_sword"
+fire_resistant = true
+
+[[temples.roster]]
+temple = "summer"
+key = "crucible_brute"
+kind = "minecraft:piglin_brute"
+weight = 0
+health = 60.0
+name = "Crucible Brute"
+mainhand = "minecraft:golden_axe"
+
+[[temples.roster]]
+temple = "summer"
+key = "ember_wisp"
+kind = "minecraft:blaze"
+weight = 0
+health = 22.0
+name = "Ember"
+
+[[temples.roster]]
+temple = "summer"
+key = "forge_piglin"
+kind = "minecraft:piglin"
+weight = 0
+health = 28.0
+name = "Forge Piglin"
+mainhand = "minecraft:golden_sword"
+fire_resistant = true
+
+[[temples.roster]]
+temple = "summer"
+key = "magma_thrall"
+kind = "minecraft:zombified_piglin"
+weight = 0
+health = 34.0
+name = "Magma Thrall"
+mainhand = "minecraft:golden_sword"
+fire_resistant = true
+
+[[temples.roster]]
+temple = "summer"
+key = "slag_hoglin"
+kind = "minecraft:hoglin"
+weight = 0
+health = 45.0
+name = "Slag Hoglin"
+
+[[temples.roster]]
+temple = "summer"
+key = "crucible_warlord"
+kind = "minecraft:piglin_brute"
+weight = 0
+health = 170.0
+damage = 12.0
+scale = 1.4
+glow = true
+speed = 1
+name = "The Crucible Warlord"
+mainhand = "minecraft:golden_axe"
+head = "minecraft:golden_helmet"
+xp_percent = 60
+
+[[temples.wave]]
+temple = "summer"
+number = 1
+title = "The Forge Wakes"
+mobs = [{ key = "forge_piglin", count = 5 }, { key = "magma_thrall", count = 3 }]
+
+[[temples.wave]]
+temple = "summer"
+number = 2
+title = "Embers"
+mobs = [{ key = "forge_piglin", count = 4 }, { key = "ember_wisp", count = 3 }, { key = "magma_thrall", count = 4 }]
+
+[[temples.wave]]
+temple = "summer"
+number = 3
+title = "Cinder Archers"
+mobs = [{ key = "cinder_skeleton", count = 4 }, { key = "forge_piglin", count = 4 }, { key = "ember_wisp", count = 3 }, { key = "magma_thrall", count = 3 }]
+
+[[temples.wave]]
+temple = "summer"
+number = 4
+title = "Slag Stampede"
+mobs = [{ key = "slag_hoglin", count = 3 }, { key = "cinder_skeleton", count = 4 }, { key = "ember_wisp", count = 4 }, { key = "forge_piglin", count = 4 }]
+
+[[temples.wave]]
+temple = "summer"
+number = 5
+title = "The Brutes"
+mobs = [{ key = "crucible_brute", count = 4 }, { key = "cinder_skeleton", count = 4 }, { key = "slag_hoglin", count = 2 }, { key = "ember_wisp", count = 4 }, { key = "magma_thrall", count = 3 }]
+
+[[temples.wave]]
+temple = "summer"
+number = 6
+title = "The Crucible Warlord"
+mobs = [{ key = "crucible_warlord", count = 1, unique = true }, { key = "crucible_brute", count = 4 }, { key = "cinder_skeleton", count = 4 }, { key = "ember_wisp", count = 4 }, { key = "slag_hoglin", count = 2 }, { key = "forge_piglin", count = 3 }]
+
+[[temples.drops]]
+temple = "summer"
+from = "forge_piglin"
+item = "minecraft:gold_nugget"
+min = 2
+max = 5
+chance = 0.6
+
+[[temples.drops]]
+temple = "summer"
+from = "magma_thrall"
+item = "minecraft:gold_nugget"
+min = 1
+max = 3
+chance = 0.5
+
+[[temples.drops]]
+temple = "summer"
+from = "cinder_skeleton"
+item = "minecraft:bone"
+min = 1
+max = 2
+chance = 0.6
+
+[[temples.drops]]
+temple = "summer"
+from = "ember_wisp"
+item = "minecraft:blaze_rod"
+min = 1
+max = 1
+chance = 0.4
+
+[[temples.drops]]
+temple = "summer"
+from = "slag_hoglin"
+item = "minecraft:cooked_porkchop"
+min = 1
+max = 3
+chance = 0.8
+
+[[temples.drops]]
+temple = "summer"
+from = "crucible_brute"
+item = "minecraft:gold_ingot"
+min = 1
+max = 3
+chance = 0.6
+
+[[temples.drops]]
+temple = "summer"
+from = "crucible_warlord"
+item = "minecraft:golden_apple"
+min = 1
+max = 1
+chance = 0.5
+
+[[temples.drops]]
+temple = "summer"
+from = "crucible_warlord"
+item = "minecraft:emerald"
+min = 3
+max = 6
+chance = 1.0
+
+[[temples.drops]]
+temple = "summer"
+from = "crucible_warlord"
+item = "minecraft:experience_bottle"
+min = 4
+max = 8
+chance = 1.0
+
+[[temples.chest_loot]]
+temple = "summer"
+tier = "common"
+item = "minecraft:cooked_porkchop"
+min = 3
+max = 6
+weight = 10
+
+[[temples.chest_loot]]
+temple = "summer"
+tier = "common"
+item = "minecraft:bread"
+min = 4
+max = 8
+weight = 8
+
+[[temples.chest_loot]]
+temple = "summer"
+tier = "common"
+item = "minecraft:gold_nugget"
+min = 6
+max = 14
+weight = 10
+
+[[temples.chest_loot]]
+temple = "summer"
+tier = "common"
+item = "minecraft:quartz"
+min = 4
+max = 10
+weight = 8
+
+[[temples.chest_loot]]
+temple = "summer"
+tier = "common"
+item = "minecraft:emerald"
+min = 1
+max = 2
+weight = 6
+
+[[temples.chest_loot]]
+temple = "summer"
+tier = "common"
+item = "minecraft:arrow"
+min = 8
+max = 16
+weight = 6
+
+[[temples.chest_loot]]
+temple = "summer"
+tier = "common"
+item = "minecraft:experience_bottle"
+min = 1
+max = 2
+weight = 4
+
+[[temples.chest_loot]]
+temple = "summer"
+tier = "common"
+item = "minecraft:netherrack"
+min = 16
+max = 32
+weight = 2
+
+[[temples.chest_loot]]
+temple = "summer"
+tier = "uncommon"
+item = "minecraft:iron_ingot"
+min = 3
+max = 7
+weight = 10
+
+[[temples.chest_loot]]
+temple = "summer"
+tier = "uncommon"
+item = "minecraft:gold_ingot"
+min = 2
+max = 5
+weight = 10
+
+[[temples.chest_loot]]
+temple = "summer"
+tier = "uncommon"
+item = "minecraft:quartz"
+min = 8
+max = 16
+weight = 8
+
+[[temples.chest_loot]]
+temple = "summer"
+tier = "uncommon"
+item = "minecraft:experience_bottle"
+min = 3
+max = 6
+weight = 8
+
+[[temples.chest_loot]]
+temple = "summer"
+tier = "uncommon"
+item = "minecraft:emerald"
+min = 2
+max = 4
+weight = 8
+
+[[temples.chest_loot]]
+temple = "summer"
+tier = "uncommon"
+item = "minecraft:blaze_powder"
+min = 2
+max = 5
+weight = 6
+
+[[temples.chest_loot]]
+temple = "summer"
+tier = "uncommon"
+item = "minecraft:cooked_beef"
+min = 4
+max = 8
+weight = 6
+
+[[temples.chest_loot]]
+temple = "summer"
+tier = "uncommon"
+item = "minecraft:arrow"
+min = 16
+max = 32
+weight = 5
+
+[[temples.chest_loot]]
+temple = "summer"
+tier = "uncommon"
+item = "minecraft:ender_pearl"
+weight = 3
+
+[[temples.chest_loot]]
+temple = "summer"
+tier = "uncommon"
+item = "minecraft:diamond"
+weight = 2
+
+[[temples.chest_loot]]
+temple = "summer"
+tier = "rare"
+item = "minecraft:diamond"
+min = 1
+max = 2
+weight = 10
+
+[[temples.chest_loot]]
+temple = "summer"
+tier = "rare"
+item = "minecraft:golden_apple"
+weight = 8
+
+[[temples.chest_loot]]
+temple = "summer"
+tier = "rare"
+item = "minecraft:ender_pearl"
+min = 1
+max = 2
+weight = 8
+
+[[temples.chest_loot]]
+temple = "summer"
+tier = "rare"
+item = "minecraft:emerald"
+min = 4
+max = 8
+weight = 8
+
+[[temples.chest_loot]]
+temple = "summer"
+tier = "rare"
+item = "minecraft:experience_bottle"
+min = 6
+max = 12
+weight = 8
+
+[[temples.chest_loot]]
+temple = "summer"
+tier = "rare"
+item = "minecraft:iron_block"
+weight = 6
+
+[[temples.chest_loot]]
+temple = "summer"
+tier = "rare"
+item = "minecraft:gold_block"
+weight = 6
+
+[[temples.chest_loot]]
+temple = "summer"
+tier = "rare"
+item = "minecraft:magma_cream"
+min = 3
+max = 6
+weight = 4
+

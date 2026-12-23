@@ -1,0 +1,18 @@
+# Leaf SMP severe-word list (slurs). In the Discord bridge channel a message containing one of these is deleted;
+# in game chat and the other directions it is replaced with *** like any filtered word. Same rules as censor.txt.
+nigger
+nigga
+niggas
+faggot
+fag
+fags
+kike
+chink
+spic
+tranny
+wetback
+gook
+coon
+paki
+=retard
+=retarded

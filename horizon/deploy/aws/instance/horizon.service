@@ -1,0 +1,28 @@
+[Unit]
+Description=Horizon dedicated engine with unbounded graceful save
+RequiresMountsFor=/srv/horizon
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=/etc/horizon/READY
+
+[Service]
+Type=simple
+User=horizon
+Group=horizon
+WorkingDirectory=/srv/horizon
+Environment=HORIZON_HOME=/srv/horizon/home
+Environment=XDG_DATA_HOME=/srv/horizon/home/data
+Environment=XDG_CONFIG_HOME=/srv/horizon/home/config
+ExecStart=/usr/bin/python3 /opt/horizon/run-engine.py
+KillMode=process
+TimeoutStopSec=infinity
+SendSIGKILL=no
+Restart=no
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/srv/horizon
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

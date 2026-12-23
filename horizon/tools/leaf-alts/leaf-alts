@@ -1,0 +1,211 @@
+#!/usr/bin/env python3
+"""Leaf SMP alt-account detector.
+
+Follows the ViaProxy (Java) and Geyser (Bedrock) logs, which are the only places the real player IP is visible
+(Velocity and the engine only ever see 127.0.0.1). Each join is stored as a salted HMAC of the IP, never the IP:
+  <dir>/ips.json   {"ips": {hash: {"accounts": {name: {uuid, first, last, n}}}}, "alerted": [...]}
+  <dir>/salt       random, mode 600
+When an account joins from an IP-hash that a different account has used before, admins are told once per pair:
+the #bot-logs webhook (as `IP#abcd`, never the IP) and any online op in game. Nothing is banned or kicked.
+`/leafadmin alts <player>` (in the engine) reads ips.json.
+
+Env: LEAF_ALTS_DIR (default /opt/leaf/server/leaf-alts), LEAF_ALTS_WEBHOOK_FILE (/etc/leaf/botlogs-webhook),
+LEAF_ALTS_SERVER_DIR (/opt/leaf/server), LEAF_ALTS_DRY=1 (print alerts instead of sending),
+LEAF_ALTS_INPUT=<file> (read lines from a file instead of journalctl; for tests).
+"""
+import hmac, hashlib, ipaddress, json, os, re, subprocess, sys, time, urllib.request, urllib.error
+
+D = os.environ.get('LEAF_ALTS_DIR', '/opt/leaf/server/leaf-alts')
+# Under systemd the root-only webhook file arrives as a credential (LoadCredential=), so its permissions stay as they are.
+WEBHOOK_FILE = os.environ.get('LEAF_ALTS_WEBHOOK_FILE') or (
+    os.path.join(os.environ['CREDENTIALS_DIRECTORY'], 'webhook') if os.environ.get('CREDENTIALS_DIRECTORY')
+    else '/etc/leaf/botlogs-webhook')
+SERVER = os.environ.get('LEAF_ALTS_SERVER_DIR', '/opt/leaf/server')
+DRY = os.environ.get('LEAF_ALTS_DRY') == '1'
+INPUT = os.environ.get('LEAF_ALTS_INPUT')
+UNITS = ['-u', 'leaf-viaproxy', '-u', 'leaf-geyser']
+
+# journalctl -o short-iso:  2026-11-03T20:17:46+0000 host java[552]: [20:17:46] [thread/INFO] (ViaProxy) [AUTH] ...
+TS = re.compile(r'^(\d{4}-\d\d-\d\d)T(\d\d:\d\d:\d\d)')
+ANSI = re.compile(r'\x1b\[[0-9;]*m')
+JAVA = re.compile(r'\[AUTH\] \((?P<ip>[^|]+?):\d+ \| (?P<name>[^)]+)\) Authenticated as (?P<uuid>[0-9a-f-]{32,36})')
+BEDROCK = re.compile(r'Player connected with username (?P<name>.+?) \((?P<addr>[^)]*)\)\s*$')
+# Python's address parser accepts "1.2.3.4" and "::1"; Geyser may print "/1.2.3.4:port" or "[v6]:port".
+def parse_ip(text):
+    t = text.strip().lstrip('/')
+    if t.startswith('['):
+        t = t[1:].split(']')[0]
+    elif t.count(':') == 1:
+        t = t.split(':')[0]
+    try:
+        return ipaddress.ip_address(t)
+    except ValueError:
+        return None
+
+def load_salt():
+    os.makedirs(D, mode=0o700, exist_ok=True)
+    p = os.path.join(D, 'salt')
+    if not os.path.exists(p):
+        fd = os.open(p, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        with os.fdopen(fd, 'wb') as f:
+            f.write(os.urandom(32))
+    return open(p, 'rb').read()
+
+class Store:
+    def __init__(self):
+        self.path = os.path.join(D, 'ips.json')
+        try:
+            self.data = json.load(open(self.path))
+        except (OSError, ValueError):
+            self.data = {'ips': {}, 'alerted': []}
+        self.data.setdefault('ips', {}); self.data.setdefault('alerted', [])
+        self.alerted = set(self.data['alerted'])
+        self.salt = load_salt()
+        self.dirty = False
+
+    def tag_hash(self, ip):
+        return hmac.new(self.salt, str(ip).encode(), hashlib.sha256).hexdigest()[:16]
+
+    def save(self):
+        if not self.dirty:
+            return
+        self.data['alerted'] = sorted(self.alerted)
+        tmp = self.path + '.tmp'
+        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, 'w') as f:
+            json.dump(self.data, f, indent=1)
+        os.replace(tmp, self.path)
+        self.dirty = False
+
+    def record(self, ip, name, uuid, when):
+        """Stores one join; returns (hash, other account names, whether the pair is new to alert about)."""
+        h = self.tag_hash(ip)
+        accts = self.data['ips'].setdefault(h, {'accounts': {}})['accounts']
+        a = accts.setdefault(name, {'uuid': uuid, 'first': when, 'last': when, 'n': 0})
+        a['n'] += 1
+        a['last'] = max(a['last'], when)
+        a['uuid'] = uuid or a['uuid']
+        self.dirty = True
+        fresh = []
+        for other in accts:
+            if other == name:
+                continue
+            key = '|'.join([h, *sorted([name.lower(), other.lower()])])
+            if key not in self.alerted:
+                self.alerted.add(key)
+                fresh.append(other)
+        return h, [o for o in accts if o != name], fresh
+
+def post_webhook(text):
+    if DRY:
+        print('WEBHOOK:', text, flush=True); return
+    try:
+        url = open(WEBHOOK_FILE).read().strip()
+    except OSError as e:
+        print('no webhook:', e, flush=True); return
+    body = json.dumps({'content': text[:1900], 'username': 'Leaf Alt Watch', 'allowed_mentions': {'parse': []}}).encode()
+    for _ in range(4):
+        req = urllib.request.Request(url, data=body, method='POST',
+                                     headers={'Content-Type': 'application/json', 'User-Agent': 'leaf-alts (1)'})
+        try:
+            urllib.request.urlopen(req, timeout=15).read(); return
+        except urllib.error.HTTPError as e:
+            if e.code == 429:
+                time.sleep(float(json.loads(e.read() or b'{}').get('retry_after', 2)) + 0.3); continue
+            print('webhook failed', e.code, flush=True); return
+        except Exception as e:
+            print('webhook error', e, flush=True); time.sleep(3)
+
+def console(*cmds):
+    """Runs console commands through the engine (admin-command logging off around them)."""
+    seq = ['gamerule log_admin_commands false', *cmds, 'gamerule log_admin_commands true']
+    for c in seq:
+        try:
+            r = subprocess.run([os.path.join(SERVER, 'horizon-server'), '--dir', SERVER, 'cmd', c],
+                               capture_output=True, text=True, timeout=25, cwd=SERVER)
+            if c.startswith('list'):
+                return r.stdout
+        except Exception as e:
+            print('console error', e, flush=True)
+
+def online_ops():
+    try:
+        ops = {o['name'] for o in json.load(open(os.path.join(SERVER, 'ops.json')))}
+    except (OSError, ValueError):
+        return []
+    try:
+        r = subprocess.run([os.path.join(SERVER, 'horizon-server'), '--dir', SERVER, 'cmd', 'list'],
+                           capture_output=True, text=True, timeout=25, cwd=SERVER)
+    except Exception:
+        return []
+    tail = (r.stdout.strip().splitlines() or [''])[-1]
+    names = {n.strip() for n in tail.split(',')}
+    return sorted(ops & names)
+
+def alert(h, name, others):
+    tag = f'IP#{h[:4]}'
+    shown = ', '.join(f'**{o}**' for o in others[:8])
+    post_webhook(f'\u26a0\ufe0f Possible alt: **{name}** joined from {tag}, an IP also used by {shown}. '
+                 f'Could be family or a shared network; nothing was done automatically. '
+                 f'In game: `/leafadmin alts {name}`.')
+    if DRY:
+        print('INGAME ops would be told', flush=True); return
+    ops = online_ops()
+    if not ops:
+        return
+    line = [{'text': '[Alt watch] ', 'color': 'gold'},
+            {'text': f'{name} joined from {tag}, also used by {", ".join(others[:8])}. Check /leafadmin alts {name}', 'color': 'yellow'}]
+    console(*[f'tellraw {op} {json.dumps(line)}' for op in ops])
+
+def handle(line, store, live):
+    line = ANSI.sub('', line)
+    m = TS.match(line)
+    when = f'{m.group(1)} {m.group(2)}' if m else time.strftime('%Y-%m-%d %H:%M:%S', time.gmtime())
+    j = JAVA.search(line)
+    if j:
+        ip, name, uuid = parse_ip(j['ip']), j['name'], j['uuid']
+    else:
+        b = BEDROCK.search(line)
+        if not b:
+            return
+        ip, uuid = parse_ip(b['addr']), ''
+        name = '.' + b['name'].replace(' ', '_')   # Floodgate's prefix and space rule
+        if ip is None:
+            return          # NetherNet sessions print a session number, not an address
+    if ip is None or ip.is_loopback or ip.is_private or ip.is_link_local:
+        return
+    h, others, fresh = store.record(ip, name, uuid, when)
+    if live:
+        store.save()
+        if fresh:
+            alert(h, name, others)
+
+def lines():
+    if INPUT:
+        yield from open(INPUT, errors='replace'); return
+    # History first (no alerts), then follow.
+    hist = subprocess.run(['journalctl', *UNITS, '-o', 'short-iso', '--no-pager'], capture_output=True, text=True)
+    for l in hist.stdout.splitlines():
+        yield ('H', l)
+    yield ('L', '')
+    p = subprocess.Popen(['journalctl', *UNITS, '-o', 'short-iso', '-f', '-n', '0'], stdout=subprocess.PIPE, text=True, errors='replace')
+    for l in p.stdout:
+        yield ('F', l.rstrip('\n'))
+
+def main():
+    store = Store()
+    live = False
+    if INPUT:
+        for l in lines():
+            handle(l, store, True)
+        store.save(); return
+    for kind, l in lines():
+        if kind == 'L':
+            store.save(); live = True; print('history loaded; following', flush=True); continue
+        handle(l, store, live)
+        if kind == 'H' and False:
+            pass
+    sys.exit(1)   # journalctl ended; systemd restarts us
+
+if __name__ == '__main__':
+    main()
